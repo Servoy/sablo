@@ -31,6 +31,10 @@
         <log4j-version>2.24.0</log4j-version>
         <jenkins.javascript_tests.reportsDirectory>target/protractor-reports</jenkins.javascript_tests.reportsDirectory>
         <test.script>test</test.script>
+        <jacoco.version>0.8.12</jacoco.version>
+        <!-- Default so surefire still gets a valid (empty) argLine token when jacoco:prepare-agent did not run;
+             prepare-agent overrides it with the -javaagent argument. -->
+        <jacocoArgLine></jacocoArgLine>
     </properties>
 
     <repositories>
@@ -99,6 +103,9 @@
                         <version>3.5.0</version>
                         <configuration>
                             <trimStackTrace>false</trimStackTrace>
+                            <!-- the JaCoCo agent (set by jacoco:prepare-agent); late @{...} evaluation is required,
+                                 a ${jacocoArgLine} reference would freeze the empty default -->
+                            <argLine>@{jacocoArgLine}</argLine>
                         </configuration>
                         <executions>
                             <execution>
@@ -111,6 +118,34 @@
                                 </configuration>
                                 <goals>
                                     <goal>test</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- JaCoCo code coverage of the Java unit tests (same recipe as server / servoy-eclipse).
+                         prepare-agent sets jacocoArgLine for the surefire run above, which writes target/jacoco.exec;
+                         report (verify) turns it into target/site/jacoco/jacoco.xml for this module's own classes.
+                         The Jenkinsfile records that file and pushes it to the combined coverage job. -->
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <version>${jacoco.version}</version>
+                        <executions>
+                            <execution>
+                                <id>jacoco-prepare-agent</id>
+                                <goals>
+                                    <goal>prepare-agent</goal>
+                                </goals>
+                                <configuration>
+                                    <propertyName>jacocoArgLine</propertyName>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>jacoco-report</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>report</goal>
                                 </goals>
                             </execution>
                         </executions>
