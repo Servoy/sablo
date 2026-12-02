@@ -614,7 +614,23 @@ public class BaseWebObjectTest
 
 		object.setProperty("obj", "plain");
 
-		verify(smart, atLeastOnce()).detach(); // it is detached as the old value and again as the default that is thrown away; detach has to cope with that
+		verify(smart, times(1)).detach(); // the default is also the old value: it must not be detached a second time
+	}
+
+	@Test
+	public void shouldDetachSmartDefaultAndOldValueOnceEachWhenTheyDiffer()
+	{
+		ISmartPropertyValue smartDefault = smartValue();
+		ISmartPropertyValue smartSet = smartValue();
+		object.setDefaultProperty("obj", smartDefault);
+		object.setProperty("obj", smartSet); // old value is the default
+		verify(smartDefault, times(1)).detach();
+
+		ISmartPropertyValue replacement = smartValue();
+		object.setProperty("obj", replacement);
+
+		verify(smartSet, times(1)).detach();
+		verify(smartDefault, times(1)).detach();
 	}
 
 	@Test

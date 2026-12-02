@@ -923,7 +923,8 @@ public abstract class BaseWebObject implements IWebObjectContext
 			if (defaultSmartValue instanceof ISmartPropertyValue && defaultSmartValue != newWrappedValue)
 			{
 				defaultAndTemplatePropertiesUnwrapped.remove(complexPropertyRoot);
-				((ISmartPropertyValue)defaultSmartValue).detach();
+				// when the old value is that same default instance it was already detached above; detach is not guaranteed to be idempotent
+				if (defaultSmartValue != oldWrappedValue) ((ISmartPropertyValue)defaultSmartValue).detach();
 			}
 
 			if (newWrappedValue instanceof ISmartPropertyValue)
