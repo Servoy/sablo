@@ -632,7 +632,7 @@ public class ChangeAwareList<ET, WT> implements List<ET>, ISmartPropertyValue
 	{
 		boolean changed = false;
 		for (Object o : c)
-			changed = changed || remove(o);
+			changed = remove(o) || changed; // remove(o) first: with 'changed ||' it would be skipped once something was removed
 
 		return changed;
 	}

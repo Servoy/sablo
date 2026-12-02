@@ -159,6 +159,17 @@ public class ChangeAwareListTest
 	}
 
 	@Test
+	public void shouldRemoveAllGivenElements()
+	{
+		ChangeAwareList<String, String> list = listOf("a", "b", "c", "d");
+
+		assertTrue(list.removeAll(List.of("a", "b", "c")));
+		assertFalse(list.removeAll(List.of("x")));
+
+		assertEquals(List.of("d"), list.getBaseList()); // all of them, not only the first one that is found
+	}
+
+	@Test
 	public void shouldSendEverythingAfterClear()
 	{
 		ChangeAwareList<String, String> list = listOf("a", "b");
