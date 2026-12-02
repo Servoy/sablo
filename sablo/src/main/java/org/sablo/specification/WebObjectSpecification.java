@@ -1054,13 +1054,13 @@ public class WebObjectSpecification extends PropertyDescription
 	@Override
 	public boolean isDeprecated()
 	{
-		return replacement != null && !"".equals("replacement") || super.isDeprecated();
+		return replacement != null && !"".equals(replacement) || super.isDeprecated();
 	}
 
 	@Override
 	public String getDeprecatedMessage()
 	{
-		return (replacement != null && !"".equals("replacement") ? " Use '" + replacement + "'. " : "") + super.getDeprecatedMessage();
+		return (replacement != null && !"".equals(replacement) ? " Use '" + replacement + "'. " : "") + super.getDeprecatedMessage();
 	}
 
 	public JSONArray getKeywords()
