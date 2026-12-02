@@ -333,7 +333,7 @@ public abstract class BaseWebsocketSession implements IWebsocketSession, IChange
 	@Override
 	public void removeDisposehandler(Disposehandler handler)
 	{
-		disposeHandlersSubject.addDisposehandler(handler);
+		disposeHandlersSubject.removeDisposehandler(handler);
 	}
 
 
