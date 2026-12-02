@@ -15,10 +15,10 @@
  */
 package org.sablo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.skyscreamer.jsonassert.JSONAssert.assertEquals;
 
 import java.awt.Color;
@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.json.JSONObject;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.WebComponentSpecProvider;
@@ -55,7 +55,7 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 {
 
-	@BeforeClass
+	@BeforeAll
 	public static void setUp() throws Exception
 	{
 		InputStream is = CustomArrayAndCustomObjectTypeTest.class.getResourceAsStream("WebComponentTest.manifest");
@@ -75,7 +75,7 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 		WebComponentSpecProvider.init(new IPackageReader[] { new InMemPackageReader(manifest, components) }, null);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void tearDown()
 	{
 		WebComponentSpecProvider.disposeInstance();

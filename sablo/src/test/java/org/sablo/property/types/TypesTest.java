@@ -15,10 +15,10 @@
  */
 package org.sablo.property.types;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -29,9 +29,9 @@ import javax.swing.plaf.ColorUIResource;
 
 import org.json.JSONObject;
 import org.json.JSONStringer;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.property.IClassPropertyType;
 import org.sablo.specification.property.types.DimensionPropertyType;
 import org.sablo.specification.property.types.DoublePropertyType;
@@ -51,13 +51,13 @@ import org.sablo.websocket.WebsocketSessionKey;
  */
 public class TypesTest
 {
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception
 	{
 		TestBaseWebsocketSession wsSession = new TestBaseWebsocketSession(new WebsocketSessionKey("1", 42));
 		CurrentWindow.set(new BaseWindow(wsSession, 11, "Test"));
-		Assert.assertNotNull("no window", CurrentWindow.get());
-		Assert.assertNotNull("no wsSession", CurrentWindow.get().getSession());
+		Assertions.assertNotNull(CurrentWindow.get(), "no window");
+		Assertions.assertNotNull(CurrentWindow.get().getSession(), "no wsSession");
 	}
 
 	@Test

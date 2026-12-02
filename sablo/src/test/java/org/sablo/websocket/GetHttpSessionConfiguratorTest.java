@@ -15,8 +15,9 @@
  */
 package org.sablo.websocket;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
@@ -27,12 +28,12 @@ import static org.sablo.websocket.GetHttpSessionConfigurator.USE_HOST_HEADER;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.sablo.filter.SecurityFilter;
 
 import jakarta.servlet.FilterChain;
@@ -44,7 +45,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author rgansevles
  *
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class GetHttpSessionConfiguratorTest
 {
 	@Mock
@@ -58,13 +59,13 @@ public class GetHttpSessionConfiguratorTest
 
 	private final GetHttpSessionConfigurator getHttpSessionConfigurator = new GetHttpSessionConfigurator();
 
-	@Before
+	@BeforeEach
 	public void resetToDefault() throws Exception
 	{
 		GetHttpSessionConfigurator.setOriginCheck(null); // default
 	}
 
-	@After
+	@AfterEach
 	public void cleanup() throws Exception
 	{
 		resetToDefault();
@@ -80,16 +81,20 @@ public class GetHttpSessionConfiguratorTest
 		assertTrue(result);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void noOriginHeader() throws Exception
 	{
-		getHttpSessionConfigurator.checkOrigin(null);
+		assertThrows(IllegalArgumentException.class, () -> {
+			getHttpSessionConfigurator.checkOrigin(null);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void nullOriginHeader() throws Exception
 	{
-		getHttpSessionConfigurator.checkOrigin("null");
+		assertThrows(IllegalArgumentException.class, () -> {
+			getHttpSessionConfigurator.checkOrigin("null");
+		});
 	}
 
 	@Test
@@ -120,12 +125,14 @@ public class GetHttpSessionConfiguratorTest
 		assertTrue(result);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void checkAgainHostHeaderNoHostHeader() throws Exception
 	{
-		GetHttpSessionConfigurator.setOriginCheck(USE_HOST_HEADER);
+		assertThrows(IllegalArgumentException.class, () -> {
+			GetHttpSessionConfigurator.setOriginCheck(USE_HOST_HEADER);
 
-		getHttpSessionConfigurator.checkOrigin("http://test.servoy.com");
+			getHttpSessionConfigurator.checkOrigin("http://test.servoy.com");
+		});
 	}
 
 	@Test

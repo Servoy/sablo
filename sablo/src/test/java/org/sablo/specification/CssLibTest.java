@@ -18,8 +18,8 @@ package org.sablo.specification;
 
 import java.util.TreeSet;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author jcompagner
@@ -35,7 +35,7 @@ public class CssLibTest
 		TreeSet<CssLib> set = new TreeSet<CssLib>();
 		set.add(new CssLib("test.css"));
 		set.add(new CssLib("test.css"));
-		Assert.assertEquals(1, set.size());
+		Assertions.assertEquals(1, set.size());
 	}
 
 	@Test
@@ -46,8 +46,8 @@ public class CssLibTest
 		set.add(new CssLib("test1.css"));
 		set.add(new CssLib("test2.css"));
 		set.add(new CssLib("test3.css"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -58,8 +58,8 @@ public class CssLibTest
 		set.add(new CssLib("test1.css;priority=1"));
 		set.add(new CssLib("test2.css"));
 		set.add(new CssLib("test3.css"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -68,7 +68,7 @@ public class CssLibTest
 		TreeSet<CssLib> set = new TreeSet<CssLib>();
 		set.add(new CssLib("test.css;priority=1"));
 		set.add(new CssLib("test.css;priority=2"));
-		Assert.assertEquals(1, set.size());
+		Assertions.assertEquals(1, set.size());
 	}
 
 
@@ -78,7 +78,7 @@ public class CssLibTest
 		TreeSet<CssLib> set = new TreeSet<CssLib>();
 		set.add(new CssLib("test.css;priority=2"));
 		set.add(new CssLib("test.css;priority=2"));
-		Assert.assertEquals(1, set.size());
+		Assertions.assertEquals(1, set.size());
 	}
 
 	@Test
@@ -88,8 +88,8 @@ public class CssLibTest
 		set.add(new CssLib("test3.css"));
 		set.add(new CssLib("test1.css"));
 		set.add(new CssLib("test2.css"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test1.css", "test2.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test1.css", "test2.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -99,8 +99,8 @@ public class CssLibTest
 		set.add(new CssLib("test3.css"));
 		set.add(new CssLib("test1.css;priority=1"));
 		set.add(new CssLib("test2.css"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test2.css", "test3.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -110,8 +110,8 @@ public class CssLibTest
 		set.add(new CssLib("test3.css;priority=1"));
 		set.add(new CssLib("test1.css;priority=1"));
 		set.add(new CssLib("test2.css;priority=1"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test1.css", "test2.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test1.css", "test2.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 
@@ -122,8 +122,8 @@ public class CssLibTest
 		set.add(new CssLib("test3.css;priority=1"));
 		set.add(new CssLib("test1.css;priority=2"));
 		set.add(new CssLib("test2.css;priority=3"));
-		Assert.assertEquals(3, set.size());
-		Assert.assertArrayEquals(new String[] { "test2.css", "test1.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(3, set.size());
+		Assertions.assertArrayEquals(new String[] { "test2.css", "test1.css", "test3.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -138,8 +138,8 @@ public class CssLibTest
 		set.add(new CssLib("test2.css"));
 		set.add(new CssLib("test4.css"));
 
-		Assert.assertEquals(4, set.size());
-		Assert.assertArrayEquals(new String[] { "test3.css", "test4.css", "test2.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
+		Assertions.assertEquals(4, set.size());
+		Assertions.assertArrayEquals(new String[] { "test3.css", "test4.css", "test2.css", "test1.css" }, set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 
 	@Test
@@ -157,8 +157,8 @@ public class CssLibTest
 		set2.add(new CssLib("test5.css"));
 
 		set.addAll(set2);
-		Assert.assertEquals(5, set.size());
-		Assert.assertArrayEquals(new String[] { "test3.css", "test4.css", "test5.css", "test2.css", "test1.css" },
+		Assertions.assertEquals(5, set.size());
+		Assertions.assertArrayEquals(new String[] { "test3.css", "test4.css", "test5.css", "test2.css", "test1.css" },
 			set.stream().map(lib -> lib.getUrl()).toArray());
 	}
 }

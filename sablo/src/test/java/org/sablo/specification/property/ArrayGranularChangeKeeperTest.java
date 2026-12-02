@@ -17,17 +17,18 @@
 
 package org.sablo.specification.property;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
 /**
@@ -40,7 +41,7 @@ public class ArrayGranularChangeKeeperTest
 
 	private ArrayGranularChangeKeeper changeKeeper;
 
-	@Before
+	@BeforeEach
 	public void prepareArrayGranularChangeKeeper()
 	{
 		if (changeKeeper == null) changeKeeper = new ArrayGranularChangeKeeper();
@@ -448,46 +449,58 @@ public class ArrayGranularChangeKeeperTest
 		assertEquals(3, changeKeeper.getNumberOfUnchangedRows());
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException1()
 	{
-		// processing Viewport operations with unsupported type should throw an exception
-		changeKeeper.processOperation(new ArrayOperation(1, 2, 987654)); // bogus type
+		assertThrows(IllegalArgumentException.class, () -> {
+			// processing Viewport operations with unsupported type should throw an exception
+			changeKeeper.processOperation(new ArrayOperation(1, 2, 987654)); // bogus type
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException6()
 	{
-		// try to apply out-of-viewport-bounds operations
-		changeKeeper.processOperation(new ArrayOperation(-1, 3, ArrayOperation.CHANGE));
+		assertThrows(IllegalArgumentException.class, () -> {
+			// try to apply out-of-viewport-bounds operations
+			changeKeeper.processOperation(new ArrayOperation(-1, 3, ArrayOperation.CHANGE));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException7()
 	{
-		// try to apply out-of-viewport-bounds operations
-		changeKeeper.processOperation(new ArrayOperation(-10, -3, ArrayOperation.DELETE));
+		assertThrows(IllegalArgumentException.class, () -> {
+			// try to apply out-of-viewport-bounds operations
+			changeKeeper.processOperation(new ArrayOperation(-10, -3, ArrayOperation.DELETE));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException8()
 	{
-		// try to apply out-of-viewport-bounds operations
-		changeKeeper.processOperation(new ArrayOperation(6, 6, ArrayOperation.CHANGE));
+		assertThrows(IllegalArgumentException.class, () -> {
+			// try to apply out-of-viewport-bounds operations
+			changeKeeper.processOperation(new ArrayOperation(6, 6, ArrayOperation.CHANGE));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException9()
 	{
-		// try to apply out-of-viewport-bounds operations
-		changeKeeper.processOperation(new ArrayOperation(3, 8, ArrayOperation.DELETE));
+		assertThrows(IllegalArgumentException.class, () -> {
+			// try to apply out-of-viewport-bounds operations
+			changeKeeper.processOperation(new ArrayOperation(3, 8, ArrayOperation.DELETE));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testException10()
 	{
-		// try to apply out-of-viewport-bounds operations
-		changeKeeper.processOperation(new ArrayOperation(7, 15, ArrayOperation.INSERT));
+		assertThrows(IllegalArgumentException.class, () -> {
+			// try to apply out-of-viewport-bounds operations
+			changeKeeper.processOperation(new ArrayOperation(7, 15, ArrayOperation.INSERT));
+		});
 	}
 
 	@Test

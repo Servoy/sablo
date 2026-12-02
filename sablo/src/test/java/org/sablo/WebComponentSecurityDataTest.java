@@ -15,9 +15,9 @@
  */
 package org.sablo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
 import java.util.Iterator;
@@ -26,8 +26,8 @@ import java.util.Map;
 import org.json.JSONObject;
 import org.json.JSONStringer;
 import org.json.JSONWriter;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.WebComponentSpecProvider;
 import org.sablo.specification.property.types.VisibleSabloValue;
@@ -50,7 +50,7 @@ public class WebComponentSecurityDataTest
 		"\nWeb-Component: True" + //
 		"\n";
 
-	@After
+	@AfterEach
 	public void disposeSpecs()
 	{
 		WebComponentSpecProvider.disposeInstance();

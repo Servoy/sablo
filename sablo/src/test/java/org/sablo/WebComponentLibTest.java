@@ -19,10 +19,10 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.WebComponentSpecProvider;
 import org.sablo.specification.WebServiceSpecProvider;
@@ -37,7 +37,7 @@ public class WebComponentLibTest
 	/**
 	 * @throws java.lang.Exception
 	 */
-	@BeforeClass
+	@BeforeAll
 	public static void setUp() throws Exception
 	{
 		InputStream is = WebComponentLibTest.class.getResourceAsStream("lib.manifest");
@@ -68,7 +68,7 @@ public class WebComponentLibTest
 		WebServiceSpecProvider.init(new IPackageReader[0]);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void tearDown()
 	{
 		WebComponentSpecProvider.disposeInstance();
@@ -80,16 +80,16 @@ public class WebComponentLibTest
 		Object[] all = IndexPageEnhancer.getAllContributions(null, null);
 		List<String> allCSSContributions = (List<String>)all[0];
 		List<String> allJSContributions = (List<String>)all[1];
-		Assert.assertTrue(allJSContributions.contains("lib1.js"));
-		Assert.assertTrue(allJSContributions.contains("lib2.js"));
-		Assert.assertTrue(allJSContributions.contains("url2.js"));
-		Assert.assertTrue(allCSSContributions.contains("url2.css"));
-		Assert.assertFalse(allJSContributions.contains("url1.js"));
+		Assertions.assertTrue(allJSContributions.contains("lib1.js"));
+		Assertions.assertTrue(allJSContributions.contains("lib2.js"));
+		Assertions.assertTrue(allJSContributions.contains("url2.js"));
+		Assertions.assertTrue(allCSSContributions.contains("url2.css"));
+		Assertions.assertFalse(allJSContributions.contains("url1.js"));
 
 		// the below test is invalid, as there is no guarantee on the order of the lib1 and lib2 loading order,
 		// they are loaded during the read of the manifest, but the manifest does not guarantee order of entries (it stores them as hashmap)
-		//Assert.assertTrue(allContributions.indexOf("b.js") < allContributions.indexOf("url2.js"));
+		//Assertions.assertTrue(allContributions.indexOf("b.js") < allContributions.indexOf("url2.js"));
 
-		Assert.assertTrue(allJSContributions.indexOf("url2.js") < allJSContributions.indexOf("a.js"));
+		Assertions.assertTrue(allJSContributions.indexOf("url2.js") < allJSContributions.indexOf("a.js"));
 	}
 }

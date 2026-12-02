@@ -15,20 +15,20 @@
  */
 package org.sablo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.WebComponentSpecProvider;
@@ -41,7 +41,7 @@ import org.sablo.specification.WebObjectSpecification.PushToServerEnum;
 @SuppressWarnings("nls")
 public class WebComponentPropertiesTest
 {
-	@BeforeClass
+	@BeforeAll
 	public static void setUpSpecs() throws Exception
 	{
 		String manifest = "Manifest-Version: 1.0" + //
@@ -74,7 +74,7 @@ public class WebComponentPropertiesTest
 		WebComponentSpecProvider.init(new IPackageReader[] { new InMemPackageReader(manifest, components) }, null);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void disposeSpecs()
 	{
 		WebComponentSpecProvider.disposeInstance();

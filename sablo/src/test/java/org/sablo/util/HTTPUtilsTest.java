@@ -15,8 +15,8 @@
  */
 package org.sablo.util;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.sablo.util.HTTPUtils.generateQueryString;
 
 import java.util.Arrays;
@@ -25,7 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author rgansevles
@@ -89,8 +89,8 @@ public class HTTPUtilsTest
 	// assert that query strings are the same regardless of the ordering
 	private static void assertQueryString(String expected, String actual)
 	{
-		assertTrue(actual + " not equal to " + expected,
-			new HashSet<>(Arrays.asList(expected.split("&"))).equals(new HashSet<>(Arrays.asList(actual.split("&")))));
+		assertTrue(new HashSet<>(Arrays.asList(expected.split("&"))).equals(new HashSet<>(Arrays.asList(actual.split("&")))),
+			actual + " not equal to " + expected);
 	}
 
 }

@@ -15,12 +15,13 @@
  */
 package org.sablo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.skyscreamer.jsonassert.JSONAssert.assertEquals;
 
 import java.awt.Color;
@@ -39,10 +40,10 @@ import java.util.concurrent.TimeoutException;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.sablo.services.server.FormServiceHandler;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.PropertyDescription;
@@ -76,7 +77,7 @@ public class WebComponentTest
 	/**
 	 * @throws java.lang.Exception
 	 */
-	@BeforeClass
+	@BeforeAll
 	public static void setUp() throws Exception
 	{
 		InputStream is = WebComponentTest.class.getResourceAsStream("WebComponentTest.manifest");
@@ -96,7 +97,7 @@ public class WebComponentTest
 		WebComponentSpecProvider.init(new IPackageReader[] { new InMemPackageReader(manifest, components) }, null);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void tearDown()
 	{
 		WebComponentSpecProvider.disposeInstance();
@@ -399,7 +400,7 @@ public class WebComponentTest
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
 
 				// should be changed.
-				Assert.assertEquals(Color.BLUE, testcomponent.getProperty("background"));
+				Assertions.assertEquals(Color.BLUE, testcomponent.getProperty("background"));
 
 				changes.put("background", "#FF0000");
 				JSONObject oldvalues = new JSONObject();
@@ -409,13 +410,13 @@ public class WebComponentTest
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
 
 				// should be changed, old value was really the old value.
-				Assert.assertEquals(Color.RED, testcomponent.getProperty("background"));
+				Assertions.assertEquals(Color.RED, testcomponent.getProperty("background"));
 
 				changes.put("background", "#00FF00");
 
 				// should not be changed, still RED
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
-				Assert.assertEquals(Color.RED, testcomponent.getProperty("background"));
+				Assertions.assertEquals(Color.RED, testcomponent.getProperty("background"));
 			}
 			catch (Exception e)
 			{
@@ -465,7 +466,7 @@ public class WebComponentTest
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
 
 				// should be changed.
-				Assert.assertEquals(Integer.valueOf(2), testcomponent.getProperty("changeintallow"));
+				Assertions.assertEquals(Integer.valueOf(2), testcomponent.getProperty("changeintallow"));
 
 				changes.put("changeintallow", Integer.valueOf(3));
 				JSONObject oldvalues = new JSONObject();
@@ -475,13 +476,13 @@ public class WebComponentTest
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
 
 				// should be changed, old value was really the old value.
-				Assert.assertEquals(Integer.valueOf(3), testcomponent.getProperty("changeintallow"));
+				Assertions.assertEquals(Integer.valueOf(3), testcomponent.getProperty("changeintallow"));
 
 				changes.put("changeintallow", Integer.valueOf(4));
 
 				// should not be changed, still 3
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
-				Assert.assertEquals(Integer.valueOf(3), testcomponent.getProperty("changeintallow"));
+				Assertions.assertEquals(Integer.valueOf(3), testcomponent.getProperty("changeintallow"));
 
 				changes.put("changeintallow", new Double(4));
 				oldvalues.put("changeintallow", new Double(3));
@@ -489,7 +490,7 @@ public class WebComponentTest
 				FormServiceHandler.INSTANCE.executeMethod("dataPush", json);
 
 				// should be changed, old value was really the old value.
-				Assert.assertEquals(Integer.valueOf(4), testcomponent.getProperty("changeintallow"));
+				Assertions.assertEquals(Integer.valueOf(4), testcomponent.getProperty("changeintallow"));
 			}
 			catch (Exception e)
 			{
@@ -499,22 +500,28 @@ public class WebComponentTest
 		});
 	}
 
-	@Test(expected = IllegalChangeFromClientException.class)
+	@Test
 	public void shouldNotAllowSetValueByDefault() throws Exception
 	{
-		new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint1", Integer.valueOf(42));
+		assertThrows(IllegalChangeFromClientException.class, () -> {
+			new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint1", Integer.valueOf(42));
+		});
 	}
 
-	@Test(expected = IllegalChangeFromClientException.class)
+	@Test
 	public void shouldNotAllowSetValueByDefaultType() throws Exception
 	{
-		new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint2", Integer.valueOf(42));
+		assertThrows(IllegalChangeFromClientException.class, () -> {
+			new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint2", Integer.valueOf(42));
+		});
 	}
 
-	@Test(expected = IllegalChangeFromClientException.class)
+	@Test
 	public void shouldNotAllowSetValueWhenReject() throws Exception
 	{
-		new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint3", Integer.valueOf(42));
+		assertThrows(IllegalChangeFromClientException.class, () -> {
+			new WebComponent("mycomponent", "test").putBrowserProperty("nochangeint3", Integer.valueOf(42));
+		});
 	}
 
 	@Test
@@ -573,7 +580,7 @@ public class WebComponentTest
 
 		String[] expectedSimpleOrder = new String[] { "a", "z", "b", "c", "d", "e" };
 		boolean test1Passed = testDependencySortingWithMap(simpleDepsMap, expectedSimpleOrder, true, 0);
-		assertTrue("Simple dependencies should be sorted correctly", test1Passed);
+		assertTrue(test1Passed, "Simple dependencies should be sorted correctly");
 
 		// Test Case 2: Multiple dependencies
 		Map<String, String[]> multipleDepsMap = new HashMap<>();
@@ -584,7 +591,7 @@ public class WebComponentTest
 
 		String[] expectedMultiOrder = new String[] { "a", "z", "b", "multi" };
 		boolean test2Passed = testDependencySortingWithMap(multipleDepsMap, expectedMultiOrder, true, 0);
-		assertTrue("Multiple dependencies should be sorted correctly", test2Passed);
+		assertTrue(test2Passed, "Multiple dependencies should be sorted correctly");
 
 		// Test Case 3: Simple circular dependencies
 		Map<String, String[]> circularDepsMap = new HashMap<>();
@@ -597,7 +604,7 @@ public class WebComponentTest
 		// We use a timeout to ensure the test doesn't hang
 		String[] expectedCircularOrder = new String[] { "x", "circular1", "circular2" };
 		boolean test3Passed = testDependencySortingWithMap(circularDepsMap, expectedCircularOrder, true, 2000);
-		assertTrue("Simple circular dependencies should be handled gracefully", test3Passed);
+		assertTrue(test3Passed, "Simple circular dependencies should be handled gracefully");
 
 		// Test Case 4: Complex circular dependencies with multilevel dependencies
 		Map<String, String[]> complexDepsMap = new HashMap<>();
@@ -630,7 +637,7 @@ public class WebComponentTest
 
 
 		boolean test4Passed = testDependencySortingWithMap(complexDepsMap, expectedComplexOrder, true, 3000);
-		assertTrue("Complex circular dependencies with multilevel dependencies should be handled correctly", test4Passed);
+		assertTrue(test4Passed, "Complex circular dependencies with multilevel dependencies should be handled correctly");
 	}
 
 	/**

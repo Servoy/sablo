@@ -15,22 +15,21 @@
  */
 package org.sablo.filter;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -41,7 +40,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * @author rgansevles
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class SecurityFilterTest
 {
 	private static final String TEST_SERVOY = "test.servoy.com:8080";
@@ -60,7 +59,7 @@ public class SecurityFilterTest
 
 	private final SecurityFilter securityFilter = new SecurityFilter();
 
-	@Before
+	@BeforeEach
 	public void setup() throws ServletException
 	{
 		when(requestMock.getHeader("Host")).thenReturn(TEST_SERVOY);
@@ -68,7 +67,7 @@ public class SecurityFilterTest
 		securityFilter.init(filterConfigMock);
 	}
 
-	@After
+	@AfterEach
 	public void teardown()
 	{
 		securityFilter.destroy();
@@ -79,7 +78,7 @@ public class SecurityFilterTest
 	{
 		doAnswer(invocation -> {
 			String currentHostHeader = SecurityFilter.getCurrentHostHeader();
-			assertThat(currentHostHeader, is(TEST_SERVOY));
+			assertEquals(TEST_SERVOY, currentHostHeader);
 			return null;
 		}).when(chainMock).doFilter(any(), any());
 

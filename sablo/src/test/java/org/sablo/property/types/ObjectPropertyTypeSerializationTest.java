@@ -15,17 +15,17 @@
  */
 package org.sablo.property.types;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.awt.Dimension;
 import java.awt.Point;
 
 import org.json.JSONObject;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.sablo.specification.property.types.ObjectPropertyType;
 import org.sablo.util.TestBaseWebsocketSession;
 import org.sablo.websocket.BaseWindow;
@@ -44,13 +44,13 @@ import org.sablo.websocket.utils.JSONUtils.IJSONStringWithClientSideType;
  */
 public class ObjectPropertyTypeSerializationTest
 {
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception
 	{
 		TestBaseWebsocketSession wsSession = new TestBaseWebsocketSession(new WebsocketSessionKey("1", 42));
 		CurrentWindow.set(new BaseWindow(wsSession, 11, "Test"));
-		Assert.assertNotNull("no window", CurrentWindow.get());
-		Assert.assertNotNull("no wsSession", CurrentWindow.get().getSession());
+		Assertions.assertNotNull(CurrentWindow.get(), "no window");
+		Assertions.assertNotNull(CurrentWindow.get().getSession(), "no wsSession");
 	}
 
 	@Test
@@ -61,12 +61,12 @@ public class ObjectPropertyTypeSerializationTest
 		IJSONStringWithClientSideType result = ObjectPropertyType.INSTANCE.getJSONAndClientSideType(
 			JSONUtils.FullValueToJSONConverter.INSTANCE, dim, null, null);
 
-		assertNotNull("Dimension should be serializable by the object type (safety net)", result);
+		assertNotNull(result, "Dimension should be serializable by the object type (safety net)");
 
 		JSONObject json = new JSONObject(result.toJSONString());
 		assertEquals(140, json.getDouble("width"), 0);
 		assertEquals(20, json.getDouble("height"), 0);
-		assertEquals("only width/height keys expected", 2, json.length());
+		assertEquals(2, json.length(), "only width/height keys expected");
 	}
 
 	@Test
@@ -77,12 +77,12 @@ public class ObjectPropertyTypeSerializationTest
 		IJSONStringWithClientSideType result = ObjectPropertyType.INSTANCE.getJSONAndClientSideType(
 			JSONUtils.FullValueToJSONConverter.INSTANCE, point, null, null);
 
-		assertNotNull("Point should be serializable by the object type (safety net)", result);
+		assertNotNull(result, "Point should be serializable by the object type (safety net)");
 
 		JSONObject json = new JSONObject(result.toJSONString());
 		assertEquals(10, json.getDouble("x"), 0);
 		assertEquals(20, json.getDouble("y"), 0);
-		assertEquals("only x/y keys expected", 2, json.length());
+		assertEquals(2, json.length(), "only x/y keys expected");
 	}
 
 	@Test
@@ -93,7 +93,7 @@ public class ObjectPropertyTypeSerializationTest
 		IJSONStringWithClientSideType result = ObjectPropertyType.INSTANCE.getJSONAndClientSideType(
 			JSONUtils.FullValueToJSONConverter.INSTANCE, unsupported, null, null);
 
-		assertNull("genuinely unsupported type must still hit the generic error branch (return null)", result);
+		assertNull(result, "genuinely unsupported type must still hit the generic error branch (return null)");
 	}
 
 	private static class UnsupportedPojo

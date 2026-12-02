@@ -16,15 +16,15 @@
 
 package org.sablo.specification.property;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.sablo.IChangeListener;
 import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.PropertyDescriptionBuilder;
@@ -112,10 +112,10 @@ public class ListTest
 
 	public static void assertGranularOpIs(int startIndex, int endIndex, int opType, Set<String> columnNames, ArrayOperation opSeq)
 	{
-		assertEquals("startIndex check", startIndex, opSeq.startIndex);
-		assertEquals("endIndex check", endIndex, opSeq.endIndex);
-		assertEquals("opType check", opType, opSeq.type);
-		assertEquals("columnName check", columnNames, opSeq.cellNames);
+		assertEquals(startIndex, opSeq.startIndex, "startIndex check");
+		assertEquals(endIndex, opSeq.endIndex, "endIndex check");
+		assertEquals(opType, opSeq.type, "opType check");
+		assertEquals(columnNames, opSeq.cellNames, "columnName check");
 	}
 
 	@Test
