@@ -15,7 +15,7 @@
  */
 package org.sablo.specification.property;
 
-import org.sablo.BaseWebObject;
+import org.sablo.IWebObjectContext;
 
 /**
  * Context for wrapping/unwrapping.
@@ -25,16 +25,16 @@ import org.sablo.BaseWebObject;
 public class WrappingContext implements IWrappingContext
 {
 
-	protected final BaseWebObject webObject;
+	protected final IWebObjectContext webObject;
 	private final String propertyName;
 
-	public WrappingContext(BaseWebObject webObject, String propertyName)
+	public WrappingContext(IWebObjectContext webObject, String propertyName)
 	{
 		this.webObject = webObject;
 		this.propertyName = propertyName;
 	}
 
-	public BaseWebObject getWebObject()
+	public IWebObjectContext getWebObject()
 	{
 		return webObject;
 	}

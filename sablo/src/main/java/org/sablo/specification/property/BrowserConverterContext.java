@@ -15,7 +15,7 @@
  */
 package org.sablo.specification.property;
 
-import org.sablo.BaseWebObject;
+import org.sablo.IWebObjectContext;
 import org.sablo.specification.WebObjectSpecification.PushToServerEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +36,7 @@ public class BrowserConverterContext extends WrappingContext implements IBrowser
 
 	private final PushToServerEnum computedPropertyPushToServerValue;
 
-	public BrowserConverterContext(BaseWebObject webObject, PushToServerEnum computedPropertyPushToServerValue)
+	public BrowserConverterContext(IWebObjectContext webObject, PushToServerEnum computedPropertyPushToServerValue)
 	{
 		super(webObject, null); //TODO get the property name somehow
 		this.computedPropertyPushToServerValue = computedPropertyPushToServerValue;

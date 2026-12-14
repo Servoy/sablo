@@ -64,7 +64,7 @@ public class VisibleSabloValue
 		if (value != newValue)
 		{
 			this.value = newValue;
-			flagChanged(context.getWebObject(), context.getPropertyName());
+			flagChanged(context.getWebObject().getUnderlyingWebObject(), context.getPropertyName());
 		}
 	}
 

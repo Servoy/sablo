@@ -15,7 +15,7 @@
  */
 package org.sablo.specification.property;
 
-import org.sablo.BaseWebObject;
+import org.sablo.IWebObjectContext;
 import org.sablo.specification.WebObjectSpecification.PushToServerEnum;
 
 /**
@@ -26,7 +26,7 @@ import org.sablo.specification.WebObjectSpecification.PushToServerEnum;
 public interface IBrowserConverterContext
 {
 
-	BaseWebObject getWebObject();
+	IWebObjectContext getWebObject();
 
 	/**
 	 * This will give the actual computed push to server level for the property based on it's parent properties chain. (if it's a nested prop)<br/><br/>
