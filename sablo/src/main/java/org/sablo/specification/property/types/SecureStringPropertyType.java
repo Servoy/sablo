@@ -46,8 +46,10 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 
 	private static final String CRYPT_METHOD = "AES/GCM/NoPadding";
 
+	private static final int GCM_IV_LENGTH = 12;
+	private static final SecureRandom secureRandom = new SecureRandom();
+
 	private final SecretKey secretString;
-	private final GCMParameterSpec gcmParameterSpec;
 
 	public static final SecureStringPropertyType INSTANCE = new SecureStringPropertyType();
 	public static final String TYPE_NAME = "securestring";
@@ -66,10 +68,6 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 			log.warn("SecureStringProperty type can't initialize encryption for its properties, fallback to plain text", e);
 		}
 		secretString = key;
-
-		byte[] iv = new byte[16];
-		new SecureRandom().nextBytes(iv);
-		gcmParameterSpec = new GCMParameterSpec(128, iv);
 	}
 
 	public String getName()
@@ -100,10 +98,16 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		if (value == null || secretString == null) return value;
 		try
 		{
+			// a fresh IV for every encryption, it is prepended to the ciphertext so decrypt can read it back
+			byte[] iv = new byte[GCM_IV_LENGTH];
+			secureRandom.nextBytes(iv);
 			Cipher cipher = Cipher.getInstance(CRYPT_METHOD);
-			cipher.init(Cipher.ENCRYPT_MODE, secretString, gcmParameterSpec);
-			byte[] bytes = cipher.doFinal(value.getBytes());
-			return java.util.Base64.getEncoder().encodeToString(bytes);
+			cipher.init(Cipher.ENCRYPT_MODE, secretString, new GCMParameterSpec(128, iv));
+			byte[] ciphertext = cipher.doFinal(value.getBytes());
+			byte[] output = new byte[GCM_IV_LENGTH + ciphertext.length];
+			System.arraycopy(iv, 0, output, 0, GCM_IV_LENGTH);
+			System.arraycopy(ciphertext, 0, output, GCM_IV_LENGTH, ciphertext.length);
+			return java.util.Base64.getEncoder().encodeToString(output);
 		}
 		catch (Exception e)
 		{
@@ -117,9 +121,10 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		if (value == null || secretString == null) return value;
 		try
 		{
+			byte[] decoded = java.util.Base64.getDecoder().decode(value);
 			Cipher cipher = Cipher.getInstance(CRYPT_METHOD);
-			cipher.init(Cipher.DECRYPT_MODE, secretString, gcmParameterSpec);
-			return new String(cipher.doFinal(java.util.Base64.getDecoder().decode(value)));
+			cipher.init(Cipher.DECRYPT_MODE, secretString, new GCMParameterSpec(128, decoded, 0, GCM_IV_LENGTH));
+			return new String(cipher.doFinal(decoded, GCM_IV_LENGTH, decoded.length - GCM_IV_LENGTH));
 		}
 		catch (Exception e)
 		{
