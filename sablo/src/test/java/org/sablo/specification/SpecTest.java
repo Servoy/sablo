@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.sablo;
+package org.sablo.specification;
 
 import static org.mockito.Mockito.when;
 
@@ -25,7 +25,6 @@ import org.mockito.Mock;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.sablo.specification.Package.IPackageReader;
-import org.sablo.specification.WebObjectSpecification;
 
 /**
  * @author acostescu

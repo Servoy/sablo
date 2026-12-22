@@ -627,7 +627,8 @@ public class PropertyDescription
 	 * @param unsortedProperties Map of property names to their descriptions
 	 * @return LinkedHashMap of properties sorted by dependency order
 	 */
-	private LinkedHashMap<String, PropertyDescription> dependencySort(Map<String, PropertyDescription> unsortedProperties)
+	// package-private (not private) so that PropertyDescriptionDependencySortTest can call it directly
+	LinkedHashMap<String, PropertyDescription> dependencySort(Map<String, PropertyDescription> unsortedProperties)
 	{
 		if (unsortedProperties != null)
 		{

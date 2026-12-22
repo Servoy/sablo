@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.sablo.property.types;
+package org.sablo.specification.property.types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -26,7 +26,6 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.sablo.specification.property.types.ObjectPropertyType;
 import org.sablo.util.TestBaseWebsocketSession;
 import org.sablo.websocket.BaseWindow;
 import org.sablo.websocket.CurrentWindow;

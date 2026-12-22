@@ -100,7 +100,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
-                        <version>3.5.0</version>
+                        <version>3.6.1</version>
                         <configuration>
                             <trimStackTrace>false</trimStackTrace>
                             <!-- the JaCoCo agent (set by jacoco:prepare-agent); late @{...} evaluation is required,
@@ -113,7 +113,7 @@
                                 <phase>test</phase>
                                 <configuration>
                                     <includes>
-                                        <include>**/*Test.java</include>
+                                        <include>**/*.java</include>
                                     </includes>
                                 </configuration>
                                 <goals>
