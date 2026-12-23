@@ -101,8 +101,10 @@ Main packages: `org.sablo.websocket` (transport/protocol), `org.sablo.eventthrea
   `jakarta.websocket` types); do not start a server, a container or an OSGi runtime. Clean up static state
   (`CurrentWindow`, `WebsocketSessionManager`, `WebComponentSpecProvider`) in `@AfterEach` / `@AfterAll`. No
   `Thread.sleep` for synchronization: use latches or joins with a timeout.
-- Small behavior-preserving production refactors for testability are allowed (a visibility change, constructor
-  injection, an extracted method); keep the exported API stable and mention them in the summary.
+- Behavior-preserving production changes for testability are allowed, and only these: a new package-private
+  constructor or factory taking the collaborators, a new package-private (or `protected`) method wrapping a static
+  call, a `private` member made package-private when the test cannot reach the code through the public method.
+  Anything else: stop and ask. Keep the exported API stable and mention them in the summary.
 - Coverage is a by-product: the 80% JaCoCo gate must still pass, but assert on behavior, not on lines.
 
 ## AGENTS.md
