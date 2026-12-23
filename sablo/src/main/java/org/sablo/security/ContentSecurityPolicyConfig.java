@@ -33,7 +33,8 @@ public class ContentSecurityPolicyConfig
 	public static final String DEFAULT_FRAME_ANCESTORS_DIRECTIVE_VALUE = "'self'";
 	// INTENTIONAL (audit finding CWE-693 is accepted, SVY-22001): 'unsafe-eval' is only still needed by the legacy NG1 (AngularJS) client.
 	// The Servoy TiNG (Angular) client does not need it: com.servoy.j2db.server.ngclient.AngularIndexPageWriter.addcontentSecurityPolicyHeader removes
-	// 'unsafe-eval' from script-src again for the TiNG pages it writes (allowUnsafeEval == false).
+	// 'unsafe-eval' from script-src again for the TiNG pages it writes (allowUnsafeEval == false). Not every caller does that: the cloud login page
+	// (CloudStatelessAccessManager.addcontentSecurityPolicyHeader) uses these defaults as they are.
 	// The nonce + 'strict-dynamic' part is what protects script loading and must stay.
 	public static final String DEFAULT_SCRIPT_SRC_DIRECTIVE_VALUE = "'unsafe-eval' 'nonce-${nonce}' 'strict-dynamic'";
 	public static final String DEFAULT_STYLE_SRC_DIRECTIVE_VALUE = "'self' 'nonce-${nonce}'";
