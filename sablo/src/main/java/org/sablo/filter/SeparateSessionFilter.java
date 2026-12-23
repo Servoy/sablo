@@ -97,6 +97,17 @@ public class SeparateSessionFilter implements Filter
 		return paths.stream().anyMatch(requestPath::startsWith);
 	}
 
+	/**
+	 * Returns the request path relative to the context path, built from the container decoded and normalized servlet path and path info
+	 * (so without path parameters like ;jsessionid, no double slashes and no encoded segments), the same way the container routes the request.
+	 */
+	static String getRequestPath(HttpServletRequest request)
+	{
+		String servletPath = request.getServletPath();
+		String pathInfo = request.getPathInfo();
+		return (servletPath != null ? servletPath : "") + (pathInfo != null ? pathInfo : "");
+	}
+
 	private static class SeparateSessionData implements Serializable, HttpSessionActivationListener
 	{
 		private boolean separatePresent = false;
@@ -240,7 +251,10 @@ public class SeparateSessionFilter implements Filter
 				return null;
 			}
 
-			String requestPath = getRequestURI().substring(getContextPath().length());
+			// Deliberately NOT getRequestURI(): that is the raw URI (not decoded or normalized, can contain ;params, // or %-encoded segments), while the container
+			// routes on the decoded, normalized servlet path + path info. Using the raw URI could classify the same request differently than the container does
+			// (audit finding CWE-436, SVY-22001).
+			String requestPath = getRequestPath(this);
 			boolean isSeparateRequest = separateSessionFilter.isSeparateRequest(requestPath);
 			SeparateHttpSession separateHttpSession = new SeparateHttpSession(this, originalSession, isSeparateRequest);
 			registerSession(separateHttpSession);
