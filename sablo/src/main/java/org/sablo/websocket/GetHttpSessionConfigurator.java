@@ -82,6 +82,9 @@ public class GetHttpSessionConfigurator extends Configurator
 		if (httpSession != null)
 		{
 			httpSession.setAttribute(WEBSOCKET_STARTED, Boolean.TRUE);
+			// INTENTIONAL (audit finding CWE-613 'insufficient session expiration' is accepted, SVY-22001): a http session that has a websocket attached must never be
+			// expired by the servlet container while the client is connected, otherwise long running client sessions would break (SVY-13343).
+			// The lifetime is managed by the HttpSessionDisposeListener that is registered below and by the websocket close/cleanup logic, not by the container timeout.
 			httpSession.setMaxInactiveInterval(0); // make sure it never expires.
 			if (httpSession.getAttribute(HttpSessionDisposeListener.DISPOSE_LISTENER_KEY) == null)
 				httpSession.setAttribute(HttpSessionDisposeListener.DISPOSE_LISTENER_KEY, new HttpSessionDisposeListener());

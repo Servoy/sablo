@@ -104,9 +104,21 @@ public class SeparateSessionFilterTest
 
 	private HttpServletRequest request(String pathInContext)
 	{
+		return request("/ctx" + pathInContext, pathInContext, null);
+	}
+
+	/**
+	 * @param requestUri the raw uri of the request (not decoded or normalized)
+	 * @param servletPath what the container derived from it: decoded, normalized, without path parameters
+	 * @param pathInfo the rest after the servlet path, can be null
+	 */
+	private HttpServletRequest request(String requestUri, String servletPath, String pathInfo)
+	{
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		when(request.getContextPath()).thenReturn("/ctx");
-		when(request.getRequestURI()).thenReturn("/ctx" + pathInContext);
+		when(request.getRequestURI()).thenReturn(requestUri);
+		when(request.getServletPath()).thenReturn(servletPath);
+		when(request.getPathInfo()).thenReturn(pathInfo);
 		when(request.getSession(true)).thenReturn(original);
 		when(request.getSession(false)).thenReturn(original);
 		return request;
@@ -239,6 +251,69 @@ public class SeparateSessionFilterTest
 
 		session.removeAttribute("a");
 		assertNull(attributes.get("a"));
+	}
+
+	// ---------------------------------------------------------------------------------------------------------------------------------------
+	// the request path that decides if a request is a separate one (SVY-22001): the decoded and normalized path of the container, not the raw uri
+
+	private static boolean isSeparate(SeparateSessionFilter filter, HttpServletRequest request)
+	{
+		return filter.isSeparateRequest(SeparateSessionFilter.getRequestPath(request));
+	}
+
+	@Test
+	public void shouldClassifyCleanRequestPathsByTheConfiguredPaths() throws Exception
+	{
+		SeparateSessionFilter filter = filterWithPaths("/separate/");
+
+		assertTrue(isSeparate(filter, request("/ctx/separate/foo", "/separate", "/foo")));
+		assertFalse(isSeparate(filter, request("/ctx/other/foo", "/other", "/foo")));
+	}
+
+	@Test
+	public void shouldClassifyRequestsWithPathParametersDoubleSlashesOrEncodedSegmentsLikeTheCleanPath() throws Exception
+	{
+		SeparateSessionFilter filter = filterWithPaths("/separate/");
+
+		// the raw uri differs, the container resolves all of them to servlet path /separate and path info /foo
+		assertTrue(isSeparate(filter, request("/ctx/;x/separate/foo", "/separate", "/foo")), "path parameter");
+		assertTrue(isSeparate(filter, request("/ctx//separate/foo", "/separate", "/foo")), "double slash");
+		assertTrue(isSeparate(filter, request("/ctx/%73eparate/foo", "/separate", "/foo")), "encoded segment");
+	}
+
+	@Test
+	public void shouldBuildTheRequestPathWhenServletPathOrPathInfoIsNull()
+	{
+		assertEquals("/separate/", SeparateSessionFilter.getRequestPath(request("/ctx/separate/", "/separate/", null)));
+		assertEquals("", SeparateSessionFilter.getRequestPath(request("/ctx", null, null)));
+		assertEquals("/foo", SeparateSessionFilter.getRequestPath(request("/ctx/foo", null, "/foo")));
+	}
+
+	@Test
+	public void shouldNotMatchNamesThatOnlyShareThePrefixWithAConfiguredPath() throws Exception
+	{
+		SeparateSessionFilter filter = filterWithPaths("/separate/");
+
+		assertFalse(isSeparate(filter, request("/ctx/separatefoo/x", "/separatefoo", "/x")), "/separatefoo is not under /separate/");
+		assertFalse(isSeparate(filter, request("/ctx/separate", "/separate", null)), "/separate without trailing slash is not under /separate/");
+	}
+
+	@Test
+	public void shouldHandOutTheSeparateSessionForARequestWhoseRawUriDoesNotStartWithTheSeparatePath() throws Exception
+	{
+		SeparateSessionFilter filter = filterWithPaths("/separate/");
+		HttpServletRequest odd = request("/ctx/;x/separate/foo", "/separate", "/foo");
+		HttpSession separate = ((HttpServletRequest)passedOn(filter, odd)).getSession();
+		HttpSession other = sessionFor(filter, "/other");
+
+		// when the odd request was classified as non separate, both sessions would belong to the same application and the first invalidate would
+		// reach the session of the container
+		separate.invalidate();
+		verify(original, never()).invalidate();
+
+		other.invalidate();
+		verify(original).invalidate();
+		verify(odd, never()).getRequestURI(); // the decision does not use the raw uri
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------------------------------

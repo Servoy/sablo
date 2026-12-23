@@ -755,7 +755,10 @@ public class WebsocketEndpointTest
 		endpoint.incoming(SERVICE_CALL, true);
 
 		ClientToServerCallReturnValue ret = returnValueSentToClient();
-		assertEquals("Error: boom", ret.retValOrErrorMessage);
+		// the exception message must not reach the client (SVY-22001), only a generic text with an error id that is also in the server log
+		String message = String.valueOf(ret.retValOrErrorMessage);
+		assertTrue(message.matches("Error executing service call \\(error id: [0-9a-f]{8}\\)"), message);
+		assertFalse(message.contains("boom"), message);
 		assertFalse(ret.success);
 	}
 
