@@ -31,7 +31,11 @@ public class ContentSecurityPolicyConfig
 	public static final String DEFAULT_DEFAULT_SRC_DIRECTIVE_VALUE = "'self'";
 	public static final String DEFAULT_FRAME_SRC_DIRECTIVE_VALUE = "* data:";
 	public static final String DEFAULT_FRAME_ANCESTORS_DIRECTIVE_VALUE = "'self'";
-	public static final String DEFAULT_SCRIPT_SRC_DIRECTIVE_VALUE = "'unsafe-eval' 'nonce-${nonce}' 'strict-dynamic'"; // can we get rid of unsafe-eval?
+	// INTENTIONAL (audit finding CWE-693 is accepted, SVY-22001): 'unsafe-eval' is only still needed by the legacy NG1 (AngularJS) client.
+	// The Servoy TiNG (Angular) client does not need it: com.servoy.j2db.server.ngclient.AngularIndexPageWriter.addcontentSecurityPolicyHeader removes
+	// 'unsafe-eval' from script-src again for the TiNG pages it writes (allowUnsafeEval == false).
+	// The nonce + 'strict-dynamic' part is what protects script loading and must stay.
+	public static final String DEFAULT_SCRIPT_SRC_DIRECTIVE_VALUE = "'unsafe-eval' 'nonce-${nonce}' 'strict-dynamic'";
 	// We cannot use random nonce for styles because this is would block inline style attributes on elements,
 	// when style-src-attr is supported by the major browsers we can use that to override inline styles for elements.
 	// Styles may be loaded by scripts from any source, unless we list them in the component manifest and include them here we have to allow all style sources

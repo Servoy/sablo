@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
@@ -427,8 +428,10 @@ public abstract class WebsocketEndpoint implements IWebsocketEndpoint
 							}
 							catch (Exception e)
 							{
-								error = "Error: " + e.getMessage();
-								log.error(error, e);
+								// do not send the exception message to the client (could leak internal details, audit finding CWE-209, SVY-22001), only a correlation id that is also in the server log
+								String errorId = UUID.randomUUID().toString().substring(0, 8);
+								error = "Error executing service call (error id: " + errorId + ")";
+								log.error("Error executing service call {}.{} [errorId={}]", serviceName, methodName, errorId, e);
 							}
 
 							final Object msgId = obj.opt("cmsgid");
