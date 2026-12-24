@@ -94,9 +94,10 @@ Main packages: `org.sablo.websocket` (transport/protocol), `org.sablo.eventthrea
   another package, move the resource with it or use an absolute path (`"/org/sablo/name"`); a resource shared by tests
   of two packages (`lib.manifest`, `lib1.spec`, `lib2.spec`) is why `WebComponentLibTest` stays in `org.sablo`.
 - **Reflection only as the last resort:** test through the public API, or make the member package-private (visibility
-  only, with a short comment) and call it from the test in the same package. Example: `PropertyDescription.dependencySort`
-  is package-private for `PropertyDescriptionDependencySortTest`. No test that only checks that a class implements an interface or a
-  member exists.
+  only, with a short comment) and call it from the test in the same package, only when the public API cannot reach it.
+  Example: `BaseWebObject.getRawPropertiesWithoutDefaults` (the raw stored value, which `getProperty` unwraps), while
+  `PropertyDescriptionDependencySortTest` reaches the private `dependencySort` through the builder and
+  `getProperties()`. No test that only checks that a class implements an interface or a member exists.
 - **Real unit tests with mocks:** mock the boundaries (`IWebsocketSession`, `IWebsocketEndpoint`, `IWindow`, servlet and
   `jakarta.websocket` types); do not start a server, a container or an OSGi runtime. Clean up static state
   (`CurrentWindow`, `WebsocketSessionManager`, `WebComponentSpecProvider`) in `@AfterEach` / `@AfterAll`. No

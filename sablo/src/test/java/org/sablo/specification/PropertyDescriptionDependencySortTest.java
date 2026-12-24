@@ -177,12 +177,6 @@ public class PropertyDescriptionDependencySortTest
 				unsortedProps.put(propName, propDesc);
 			}
 
-			// Create a dummy PropertyDescription to call the dependencySort method
-			PropertyDescription dummyPd = new PropertyDescriptionBuilder()
-				.withName("dummy")
-				.withType(new MockPropertyType())
-				.build();
-
 			// Sort the properties with timeout handling if specified
 			LinkedHashMap<String, PropertyDescription> sortedProps;
 
@@ -192,7 +186,7 @@ public class PropertyDescriptionDependencySortTest
 				FutureTask<LinkedHashMap<String, PropertyDescription>> task = new FutureTask<>(() -> {
 					try
 					{
-						return callDependencySort(dummyPd, unsortedProps);
+						return callDependencySort(unsortedProps);
 					}
 					catch (Exception e)
 					{
@@ -239,7 +233,7 @@ public class PropertyDescriptionDependencySortTest
 			else
 			{
 				// No timeout, call directly
-				sortedProps = callDependencySort(dummyPd, unsortedProps);
+				sortedProps = callDependencySort(unsortedProps);
 			}
 
 			// Get the actual order of properties after sorting
@@ -270,16 +264,20 @@ public class PropertyDescriptionDependencySortTest
 	}
 
 	/**
-	 * Calls the package-private dependencySort method.
+	 * Sorts the properties through the public API: the PropertyDescription constructor sorts its sub-properties
+	 * by dependency and getProperties() keeps that order.
 	 *
-	 * @param pd The PropertyDescription instance to call the method on
 	 * @param unsortedProps The unsorted properties map
 	 * @return The sorted properties map
 	 */
-	private LinkedHashMap<String, PropertyDescription> callDependencySort(PropertyDescription pd, Map<String, PropertyDescription> unsortedProps)
-		throws Exception
+	private LinkedHashMap<String, PropertyDescription> callDependencySort(Map<String, PropertyDescription> unsortedProps)
 	{
-		return pd.dependencySort(unsortedProps);
+		PropertyDescription pd = new PropertyDescriptionBuilder()
+			.withName("dummy")
+			.withType(new MockPropertyType())
+			.withProperties(unsortedProps)
+			.build();
+		return new LinkedHashMap<>(pd.getProperties());
 	}
 
 	/**
