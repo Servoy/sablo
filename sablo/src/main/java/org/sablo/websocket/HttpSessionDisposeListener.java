@@ -50,7 +50,9 @@ public class HttpSessionDisposeListener implements Serializable, HttpSessionBind
 	{
 		if (checkDispose)
 		{
-			log.warn("Warning: HttpSession is being disposed while it was not expected! Session id: " + event.getSession().getId(), new RuntimeException());
+			// only a short prefix of the session id is logged (it is a bearer credential), the same prefix as WebsocketSessionKey#toString()
+			log.warn("Warning: HttpSession is being disposed while it was not expected! Session id: " + LogSanitizer.shortSessionId(event.getSession().getId()),
+				new RuntimeException());
 		}
 	}
 }

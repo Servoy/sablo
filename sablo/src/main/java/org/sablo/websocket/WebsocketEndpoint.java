@@ -359,7 +359,7 @@ public abstract class WebsocketEndpoint implements IWebsocketEndpoint
 		}
 		if (window == null)
 		{
-			log.info("incomming message " + msg + " but the window is already unbinded");
+			log.info("incomming message " + LogSanitizer.sanitizeForLog(msg, LogSanitizer.MAX_LOGGED_CLIENT_MESSAGE_LENGTH) + " but the window is already unbinded");
 			return;
 		}
 
