@@ -682,6 +682,28 @@ public abstract class BaseWebObject implements IWebObjectContext
 		return dirty;
 	}
 
+	private static final int INVALID_ARRAY_INDEX = Integer.MIN_VALUE;
+
+	/**
+	 * Parses the index between the last '[' and the trailing ']' of a path part.
+	 * @return the (non-negative) index, or {@link #INVALID_ARRAY_INDEX} (after logging) if it is not a valid non-negative int.
+	 */
+	@SuppressWarnings("nls")
+	private int parseArrayIndex(String part, String propertyName)
+	{
+		try
+		{
+			int index = Integer.parseInt(part.substring(part.lastIndexOf('[') + 1, part.length() - 1));
+			if (index >= 0) return index;
+		}
+		catch (NumberFormatException e)
+		{
+			// logged below
+		}
+		log.error("Invalid array index in property path: property=" + propertyName + ", component=" + getName() + ", part=" + part);
+		return INVALID_ARRAY_INDEX;
+	}
+
 	/**
 	 * Gets the current value from the properties, if not set then it could fall-back to default properties value from spec - if possible.
 	 * DO NOT USE THIS METHOD; when possible please use {@link #getProperty(String)}, {@link #getProperties()} or {@link #getAllPropertyNames(boolean)} instead.
@@ -696,14 +718,24 @@ public abstract class BaseWebObject implements IWebObjectContext
 		{
 			if (firstProperty.endsWith("]"))
 			{
-				arrayIndex = Integer.parseInt((firstProperty.substring(firstProperty.lastIndexOf('[') + 1, firstProperty.length() - 1)));
+				arrayIndex = parseArrayIndex(firstProperty, propertyName);
+				if (arrayIndex == INVALID_ARRAY_INDEX) return null;
 			}
 			firstProperty = firstProperty.substring(0, firstProperty.indexOf('['));
 		}
 		Object oldValue = properties.get(firstProperty);
 		if (arrayIndex >= 0)
 		{
-			if (oldValue instanceof List) oldValue = ((List)oldValue).get(arrayIndex);
+			if (oldValue instanceof List)
+			{
+				if (arrayIndex >= ((List)oldValue).size())
+				{
+					log.error("Array index out of bounds in property path: property=" + propertyName + ", component=" + getName() + ", index=" + arrayIndex +
+						", size=" + ((List)oldValue).size());
+					return null;
+				}
+				oldValue = ((List)oldValue).get(arrayIndex);
+			}
 			else if (oldValue != null)
 			{
 				log.error("Trying to get an array element while the value is not an array: property=" + propertyName + ", component=" + getName() + ", spec=" +
@@ -742,7 +774,8 @@ public abstract class BaseWebObject implements IWebObjectContext
 				{
 					if (pathProperty.endsWith("]"))
 					{
-						arrayIndex = Integer.parseInt((pathProperty.substring(pathProperty.lastIndexOf('[') + 1, pathProperty.length() - 1)));
+						arrayIndex = parseArrayIndex(pathProperty, propertyName);
+						if (arrayIndex == INVALID_ARRAY_INDEX) return null;
 					}
 					pathProperty = pathProperty.substring(0, pathProperty.indexOf('['));
 				}
@@ -751,7 +784,16 @@ public abstract class BaseWebObject implements IWebObjectContext
 					oldValue = ((Map)oldValue).get(pathProperty);
 					if (arrayIndex >= 0)
 					{
-						if (oldValue instanceof List) oldValue = ((List)oldValue).get(arrayIndex);
+						if (oldValue instanceof List)
+						{
+							if (arrayIndex >= ((List)oldValue).size())
+							{
+								log.error("Nested array index out of bounds in property path: property=" + propertyName + ", component=" + getName() +
+									", part=" + parts[i] + ", size=" + ((List)oldValue).size());
+								return null;
+							}
+							oldValue = ((List)oldValue).get(arrayIndex);
+						}
 						else if (oldValue != null)
 						{
 							log.error("Trying to get a nested array element while the nested value is not an array: property=" + propertyName + ", component=" +
