@@ -18,6 +18,7 @@ package org.sablo.websocket;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -559,5 +560,24 @@ public class WebsocketSessionManagerTest
 		verify(staleEndpoint).closeSession(any(CloseReason.class));
 		verify(staleEndpoint, never()).sendText("P");
 		verify(freshEndpoint, never()).closeSession(any(CloseReason.class));
+	}
+
+	// SVY-21998: the http session id is a bearer credential and must not be logged
+
+	@Test
+	public void shouldNotLogHttpSessionIdWhenNoDisposeListenerIsFound() throws Exception
+	{
+		registerFactory();
+		HttpSession http = httpSession("HTTP-SESSION-ID-MARKER-" + UNIQUE.incrementAndGet());
+		IWebsocketSession session = create(http, 7);
+
+		try (LogCapture capture = new LogCapture(WebsocketSessionManager.class.getCanonicalName()))
+		{
+			disposeHandlerOf(session).disposed();
+
+			assertEquals(1, capture.messages().size());
+			assertTrue(capture.messages().get(0).contains("No HttpSessionDisposeListener found"));
+			assertFalse(capture.messages().get(0).contains("MARKER"));
+		}
 	}
 }

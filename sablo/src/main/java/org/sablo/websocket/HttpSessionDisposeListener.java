@@ -50,7 +50,7 @@ public class HttpSessionDisposeListener implements Serializable, HttpSessionBind
 	{
 		if (checkDispose)
 		{
-			log.warn("Warning: HttpSession is being disposed while it was not expected! Session id: " + event.getSession().getId(), new RuntimeException());
+			log.warn("Warning: HttpSession is being disposed while it was not expected!", new RuntimeException());
 		}
 	}
 }

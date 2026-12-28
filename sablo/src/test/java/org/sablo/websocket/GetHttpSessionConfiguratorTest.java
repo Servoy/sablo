@@ -15,6 +15,7 @@
  */
 package org.sablo.websocket;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -200,5 +201,53 @@ public class GetHttpSessionConfiguratorTest
 		verify(chainMock).doFilter(any(), any());
 
 		return result.get();
+	}
+
+	// SVY-21998: the Origin header is client supplied and must not be able to forge log lines
+
+	private static final String CONFIGURATOR_LOGGER = GetHttpSessionConfigurator.class.getCanonicalName();
+
+	@Test
+	public void unparsableOriginWithLineBreaksIsRejectedAndLoggedOnOneLine() throws Exception
+	{
+		try (LogCapture capture = new LogCapture(CONFIGURATOR_LOGGER))
+		{
+			boolean result = getHttpSessionConfigurator.checkOrigin("what:is\r\nFORGED 2026 ERROR:this");
+
+			assertFalse(result);
+			assertEquals(1, capture.messages().size());
+			assertEquals("checkOrigin: Cannot parse origin header 'what:is\\r\\nFORGED 2026 ERROR:this'", capture.messages().get(0));
+			assertFalse(capture.messages().get(0).contains("\r") || capture.messages().get(0).contains("\n"));
+		}
+	}
+
+	@Test
+	public void unparsableOriginIsCappedInTheLog() throws Exception
+	{
+		try (LogCapture capture = new LogCapture(CONFIGURATOR_LOGGER))
+		{
+			boolean result = getHttpSessionConfigurator.checkOrigin("a:b" + "x".repeat(500));
+
+			assertFalse(result);
+			assertEquals(1, capture.messages().size());
+			assertTrue(capture.messages().get(0).contains("...(truncated, 503 chars total)"));
+			assertFalse(capture.messages().get(0).contains("x".repeat(400)));
+		}
+	}
+
+	@Test
+	public void rejectedOriginHostWithLineBreaksIsLoggedOnOneLine() throws Exception
+	{
+		GetHttpSessionConfigurator.setOriginCheck("crm.servoy.com");
+
+		try (LogCapture capture = new LogCapture(CONFIGURATOR_LOGGER))
+		{
+			boolean result = getHttpSessionConfigurator.checkOrigin("http://evil\r\nFORGED");
+
+			assertFalse(result);
+			assertEquals(1, capture.messages().size());
+			assertTrue(capture.messages().get(0).contains("originHost 'evil\\r\\nFORGED'"));
+			assertFalse(capture.messages().get(0).contains("\r") || capture.messages().get(0).contains("\n"));
+		}
 	}
 }

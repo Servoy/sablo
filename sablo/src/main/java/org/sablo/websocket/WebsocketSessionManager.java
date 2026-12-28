@@ -219,8 +219,7 @@ public class WebsocketSessionManager
 									HttpSessionDisposeListener listener = (HttpSessionDisposeListener)httpSession
 										.getAttribute(HttpSessionDisposeListener.DISPOSE_LISTENER_KEY);
 									if (listener != null) listener.goingToBeDisposed();
-									else log.warn("No HttpSessionDisposeListener found on http session " + httpSession.getId() +
-										" when last websocket session disposed");
+									else log.warn("No HttpSessionDisposeListener found on http session when last websocket session disposed");
 									httpSession.invalidate();
 								}
 							}

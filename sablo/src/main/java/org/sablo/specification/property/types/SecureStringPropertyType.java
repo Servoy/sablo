@@ -70,6 +70,12 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		secretString = key;
 	}
 
+	// package-private, behavior-preserving test seam: lets a test supply an unusable key to force an encrypt/decrypt failure
+	SecureStringPropertyType(SecretKey key)
+	{
+		secretString = key;
+	}
+
 	public String getName()
 	{
 		return TYPE_NAME;
@@ -111,7 +117,7 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		}
 		catch (Exception e)
 		{
-			log.error("Error encrypting string " + value, e);
+			log.error("Error encrypting string", e);
 			return null; // this shouldn't really happen, not much todo then just return null (value doesn't make much sense)
 		}
 	}
@@ -128,7 +134,7 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		}
 		catch (Exception e)
 		{
-			log.error("Error decrypting string " + value, e);
+			log.error("Error decrypting string (token length " + value.length() + ")", e);
 			return null; // cant return value because that would mean that the incoming is accepted as is.
 		}
 	}

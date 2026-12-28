@@ -1029,4 +1029,27 @@ public class WebsocketEndpointTest
 
 		assertTrue(failure.getMessage().startsWith("Unexpected: Incorrect return value (0"));
 	}
+
+	// ---------------------------------------------------------------------------------------------------------------------------------------
+	// SVY-21998: text from the browser must not forge log lines or flood the log
+
+	@Test
+	public void shouldLogMessageForUnboundWindowOnOneCappedLine() throws Exception
+	{
+		TestEndpoint endpoint = startedEndpoint();
+		endpoint.closeSession();
+		String msg = "start\r\nFORGED 2026 ERROR " + "x".repeat(500);
+
+		try (LogCapture capture = new LogCapture(WebsocketEndpoint.class.getCanonicalName()))
+		{
+			endpoint.incoming(msg, true);
+
+			assertEquals(1, capture.messages().size());
+			String logged = capture.messages().get(0);
+			assertTrue(logged.startsWith("incomming message start\\r\\nFORGED 2026 ERROR "));
+			assertTrue(logged.endsWith("...(truncated, " + (msg.length() + 2) + " chars total) but the window is already unbinded"));
+			assertFalse(logged.contains("\r") || logged.contains("\n"));
+			assertFalse(logged.contains("x".repeat(400)));
+		}
+	}
 }
