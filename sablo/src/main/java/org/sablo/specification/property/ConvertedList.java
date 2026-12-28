@@ -270,15 +270,13 @@ public abstract class ConvertedList<ExternalT, BaseT> extends AbstractList<Exter
 	@Override
 	public ListIterator<ExternalT> listIterator()
 	{
-		// TODO Auto-generated method stub
-		return null;
+		return listIterator(0);
 	}
 
 	@Override
 	public ListIterator<ExternalT> listIterator(int index)
 	{
-		// TODO Auto-generated method stub
-		return null;
+		return new ConvertedListIterator(baseList.listIterator(index), index - 1);
 	}
 
 	protected class ConvertedListIterator implements ListIterator<ExternalT>
@@ -289,7 +287,13 @@ public abstract class ConvertedList<ExternalT, BaseT> extends AbstractList<Exter
 
 		public ConvertedListIterator(ListIterator<BaseT> it)
 		{
+			this(it, -1);
+		}
+
+		protected ConvertedListIterator(ListIterator<BaseT> it, int startIndex)
+		{
 			this.it = it;
+			this.i = startIndex;
 		}
 
 		@Override
