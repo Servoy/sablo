@@ -45,10 +45,10 @@ public class TextUtilsTest
 	}
 
 	@Test
-	public void shouldNotEscapeSingleQuote()
+	public void shouldEscapeSingleQuoteAsUnicode()
 	{
-		assertEquals("'", TextUtils.escapeForDoubleQuotedJavascript("'"));
-		assertEquals("x'y", TextUtils.escapeForDoubleQuotedJavascript("x'y"));
+		assertEquals("\\u0027", TextUtils.escapeForDoubleQuotedJavascript("'"));
+		assertEquals("x\\u0027y", TextUtils.escapeForDoubleQuotedJavascript("x'y"));
 	}
 
 	@Test
