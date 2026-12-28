@@ -196,7 +196,7 @@ public class CustomJSONArrayType<ET, WT> extends CustomJSONPropertyType<Object>
 									int idx = row.getInt(INDEX);
 									Object val = row.get(VALUE);
 
-									if (wrappedBaseListReadOnly.size() > idx)
+									if (idx >= 0 && idx < wrappedBaseListReadOnly.size())
 									{
 										ValueReference<Boolean> returnValueAdjustedIncommingValueForIndex = new ValueReference<Boolean>(Boolean.FALSE);
 										WT newWrappedEl = (WT)JSONUtils.fromJSON(wrappedBaseListReadOnly.get(idx), val, getCustomJSONTypeDefinition(),
@@ -210,7 +210,7 @@ public class CustomJSONArrayType<ET, WT> extends CustomJSONPropertyType<Object>
 									{
 										log.error("Property (" + pd + ") of '" + (dataConverterContext != null ? dataConverterContext.getWebObject() : null) +
 											"'. Custom array property updates from browser are incorrect. Index out of bounds: idx (" +
-											wrappedBaseListReadOnly.size() + ")");
+											idx + "), size (" + wrappedBaseListReadOnly.size() + ")");
 									}
 								}
 							}

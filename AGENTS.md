@@ -117,6 +117,7 @@ Then run the relevant tests (`runJUnitTests`). For TypeScript changes, make sure
 - **Test resources** (`*.spec`, `*.manifest`) sit next to the tests and are loaded with `Class.getResourceAsStream("name")`, relative to the package of the test class. When you move a test to another package, move its resource too or use an absolute path (`"/org/sablo/name"`).
 - **Reflection only as the last resort.** Test through the public API, or make the member package-private (visibility only, with a short comment) and call it from the test in the same package. No test that only checks that a class implements an interface or that a member exists.
 - **Running tests:** use `tools["eclipse-ide"].runJUnitTests` in the IDE (`junitVersion: "6"`). A full run is `mvn -B -f sablo/pom.xml clean install` (Maven 3.9.x, not 3.10).
+- **SVY-21999 input validation tests:** `JSONUtilsTest` (`areJSONEqual` null handling, key order, ignore regex), `CustomJSONArrayTypeTest` (negative/too-large update index is skipped, valid rows still applied), `FontPropertyTypeTest` (`fontSize` parsing and fallback), `InsetsPropertyTypeTest` (padding parsing and fallback), `ConvertedListTest` (`listIterator()` / `listIterator(int)`), and the `getRawPropertyValue` index cases in `BaseWebObjectTest`.
 
 ---
 

@@ -237,6 +237,31 @@ public class BaseWebObjectTest
 		assertNull(object.getRawPropertyValue("obj.notAList[0]"));
 	}
 
+	@Test
+	public void shouldReturnNullForMalformedOrOutOfRangeIndexInFirstSegment()
+	{
+		object.setProperty("obj", new ArrayList<>(List.of("a", "b")));
+
+		assertEquals("a", object.getRawPropertyValue("obj[0]"));
+		assertNull(object.getRawPropertyValue("obj[x]"));
+		assertNull(object.getRawPropertyValue("obj[]"));
+		assertNull(object.getRawPropertyValue("obj[-1]"));
+		assertNull(object.getRawPropertyValue("obj[2]"));
+		assertNull(object.getRawPropertyValue("obj[5]"));
+	}
+
+	@Test
+	public void shouldReturnNullForMalformedOrOutOfRangeIndexInNestedSegment()
+	{
+		object.setProperty("obj", new java.util.HashMap<>(Map.of("arr", new ArrayList<>(List.of("x", "y")))));
+
+		assertEquals("x", object.getRawPropertyValue("obj.arr[0]"));
+		assertNull(object.getRawPropertyValue("obj.arr[9]"));
+		assertNull(object.getRawPropertyValue("obj.arr[2]"));
+		assertNull(object.getRawPropertyValue("obj.arr[x]"));
+		assertNull(object.getRawPropertyValue("obj.arr[-1]"));
+	}
+
 	// ---------------------------------------------------------------------------------------------------------------------------------------
 	// changes
 
