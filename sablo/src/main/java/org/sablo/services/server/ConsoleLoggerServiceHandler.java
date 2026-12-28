@@ -40,7 +40,7 @@ public class ConsoleLoggerServiceHandler implements IServerService
 	@Override
 	public Object executeMethod(String methodName, JSONObject args) throws Exception
 	{
-		String message = getInformationMessage(args.optString("message"));
+		String message = sanitizeForLog(getInformationMessage(args.optString("message")));
 		switch (methodName)
 		{
 			case "error" :
@@ -66,9 +66,34 @@ public class ConsoleLoggerServiceHandler implements IServerService
 				break;
 			}
 			default :
-				log.warn("Method not implemented: '" + methodName + "'");
+				log.warn("Method not implemented: '" + sanitizeForLog(methodName) + "'");
 		}
 		return null;
+	}
+
+	/**
+	 * Neutralise CR/LF (and other control chars) so untrusted text cannot forge extra log lines.
+	 * Same behavior as org.sablo.websocket.LogSanitizer (duplicated to keep the exported API stable).
+	 */
+	static String sanitizeForLog(String s)
+	{
+		if (s == null) return null;
+		StringBuilder sb = null;
+		for (int i = 0; i < s.length(); i++)
+		{
+			char c = s.charAt(i);
+			String replacement = null;
+			if (c == '\r') replacement = "\\r";
+			else if (c == '\n') replacement = "\\n";
+			else if (c != '\t' && Character.isISOControl(c)) replacement = String.format("\\u%04x", Integer.valueOf(c));
+			if (replacement != null)
+			{
+				if (sb == null) sb = new StringBuilder(s.length() + 16).append(s, 0, i);
+				sb.append(replacement);
+			}
+			else if (sb != null) sb.append(c);
+		}
+		return sb == null ? s : sb.toString();
 	}
 
 	protected String getInformationMessage(String message)

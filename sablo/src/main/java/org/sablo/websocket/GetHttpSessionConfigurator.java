@@ -110,7 +110,8 @@ public class GetHttpSessionConfigurator extends Configurator
 		}
 		catch (ParseException e)
 		{
-			getLogger().warn("checkOrigin: Cannot parse origin header '" + originHeaderValue + "'");
+			getLogger().warn("checkOrigin: Cannot parse origin header '" +
+				LogSanitizer.sanitizeForLog(originHeaderValue, LogSanitizer.MAX_LOGGED_CLIENT_MESSAGE_LENGTH) + "'");
 			return false;
 		}
 
@@ -121,7 +122,7 @@ public class GetHttpSessionConfigurator extends Configurator
 
 		if (!originOk)
 		{
-			getLogger().warn("checkOrigin: originHost '" + originHost + "' does not match hosts '" + getRealHost(hostToCheckAgainst) + "'");
+			getLogger().warn("checkOrigin: originHost '" + LogSanitizer.sanitizeForLog(originHost) + "' does not match hosts '" + getRealHost(hostToCheckAgainst) + "'");
 		}
 		else if (getLogger().isTraceEnabled())
 		{
