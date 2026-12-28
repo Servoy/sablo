@@ -86,6 +86,16 @@ public class LogSanitizerTest
 	}
 
 	@Test
+	public void shouldShortenSessionIdToTheFirstSevenCharacters()
+	{
+		assertEquals("ABCDEF1", LogSanitizer.shortSessionId("ABCDEF1234567890"));
+		assertEquals("ABCDEF1", LogSanitizer.shortSessionId("ABCDEF1")); // exactly 7: unchanged
+		assertEquals("ABC", LogSanitizer.shortSessionId("ABC"));
+		assertEquals("", LogSanitizer.shortSessionId(""));
+		assertNull(LogSanitizer.shortSessionId(null));
+	}
+
+	@Test
 	public void shouldEscapeBeforeApplyingTheCap()
 	{
 		// the escaped text is what is capped: 4 chars of input become "ab" + 2 chars of escape

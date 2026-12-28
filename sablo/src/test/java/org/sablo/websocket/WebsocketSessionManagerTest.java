@@ -562,13 +562,14 @@ public class WebsocketSessionManagerTest
 		verify(freshEndpoint, never()).closeSession(any(CloseReason.class));
 	}
 
-	// SVY-21998: the http session id is a bearer credential and must not be logged
+	// SVY-21998: the http session id is a bearer credential, only its first 7 chars (like WebsocketSessionKey#toString) may be logged
 
 	@Test
-	public void shouldNotLogHttpSessionIdWhenNoDisposeListenerIsFound() throws Exception
+	public void shouldLogOnlyThePrefixOfTheHttpSessionIdWhenNoDisposeListenerIsFound() throws Exception
 	{
 		registerFactory();
-		HttpSession http = httpSession("HTTP-SESSION-ID-MARKER-" + UNIQUE.incrementAndGet());
+		String sessionId = "HTTP-SESSION-ID-MARKER-" + UNIQUE.incrementAndGet();
+		HttpSession http = httpSession(sessionId);
 		IWebsocketSession session = create(http, 7);
 
 		try (LogCapture capture = new LogCapture(WebsocketSessionManager.class.getCanonicalName()))
@@ -577,6 +578,7 @@ public class WebsocketSessionManagerTest
 
 			assertEquals(1, capture.messages().size());
 			assertTrue(capture.messages().get(0).contains("No HttpSessionDisposeListener found"));
+			assertTrue(capture.messages().get(0).contains("http session " + sessionId.substring(0, 7) + " when"));
 			assertFalse(capture.messages().get(0).contains("MARKER"));
 		}
 	}

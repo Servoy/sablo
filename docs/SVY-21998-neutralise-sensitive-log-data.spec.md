@@ -46,7 +46,7 @@ A second overload `sanitizeForLog(String s, int maxLength)` in `org.sablo.websoc
 - **Item 3.** In `executeMethod`, after `getInformationMessage(...)`, compute `String message = sanitizeForLog(getInformationMessage(args.optString("message")))`. The `msg` de-duplication field then stores the sanitised message (comparison semantics unchanged for equal inputs). Default branch: `"Method not implemented: '" + sanitizeForLog(methodName) + "'"`.
 - **Item 4b.** `getLogger().warn("checkOrigin: Cannot parse origin header '" + LogSanitizer.sanitizeForLog(originHeaderValue, LogSanitizer.MAX_LOGGED_CLIENT_MESSAGE_LENGTH) + "'")`. Do not touch `originHost` log at l.126 (it is the parsed host, but if it can contain CR/LF it is cheap to sanitise too: apply the same call; this is log-only). Return values unchanged.
 - **Item 4c.** `log.info("incomming message " + LogSanitizer.sanitizeForLog(msg, LogSanitizer.MAX_LOGGED_CLIENT_MESSAGE_LENGTH) + " but the window is already unbinded")`.
-- **Item 2.** `HttpSessionDisposeListener`: drop `Session id: ...` from the message (keep the `RuntimeException` stack trace). `WebsocketSessionManager`: message becomes `"No HttpSessionDisposeListener found on http session when last websocket session disposed"`. No shortened id (nothing needs it for diagnosis).
+- **Item 2.** Revised after review: the session id is needed to trace these warnings. Both warnings log only the first 7 characters of the id, via `LogSanitizer.shortSessionId(String)`, the same prefix `WebsocketSessionKey#toString()` uses, so the line can be matched with the websocket session keys in the log. `HttpSessionDisposeListener` keeps `Session id: <prefix>` and the `RuntimeException`; `WebsocketSessionManager` logs `"No HttpSessionDisposeListener found on http session <prefix> when last websocket session disposed"`.
 
 ### 3.3 Git history
 Local HEAD at triage time: `9634e79f`. `SecureStringPropertyType` has a recent fresh-IV AES-GCM change (comment at l.101); the log lines are older and untouched by it. No regression found. Before editing, a lightweight `git blame -L` on the changed lines is enough.
@@ -60,14 +60,14 @@ No protocol change, no change to the TiNG client (`servoy-eclipse`) and no `.ts`
 3. `GetHttpSessionConfigurator`: sanitise `originHeaderValue` (and `originHost` in the mismatch warning).
 4. `WebsocketEndpoint`: sanitise and cap `msg` (386 chars) at ~l.362.
 5. `SecureStringPropertyType`: remove the value from both error logs.
-6. `HttpSessionDisposeListener`, `WebsocketSessionManager`: remove the session id from the two warnings.
+6. `HttpSessionDisposeListener`, `WebsocketSessionManager`: log only the first 7 characters of the session id in the two warnings (`LogSanitizer.shortSessionId`).
 7. Tests (JUnit 6, same package as class under test, no `Thread.sleep`, no reflection):
    - `org/sablo/websocket/LogSanitizerTest`: null, plain text unchanged, CR/LF/CRLF escaped, other control chars escaped, tab kept, length cap and truncation suffix, text exactly at cap unchanged.
    - `org/sablo/services/server/ConsoleLoggerServiceHandlerTest`: `sanitizeForLog` cases; `executeMethod` with CR/LF in `message` and in an unknown `methodName` produces a log event without CR/LF (capture via a log4j-core `ListAppender`/custom appender attached to logger `org.sablo.BrowserConsole`, removed in `@AfterEach`); normal single-line text unchanged; a subclass overriding `getInformationMessage` has its (CR/LF-containing) result sanitised; warn de-duplication still suppresses a repeated identical message.
    - `org/sablo/websocket/GetHttpSessionConfiguratorTest` (exists; add tests): an unparsable origin containing CR/LF with checking enabled returns `false` (unchanged) and the warn event contains no CR/LF; valid/invalid origin return values unchanged.
    - `org/sablo/websocket/WebsocketEndpointTest` (exists; add test): incoming text with CR/LF and over 386 chars while the window is unbound logs one line, capped.
    - `org/sablo/specification/property/types/SecureStringPropertyTypeTest` (new): force an encrypt failure and a decrypt failure (e.g. non-Base64 token with a key set; for encrypt, an unusable key/subclass seam if needed) and assert that no captured log event message contains the value, and that `null` is returned. If forcing the encrypt failure needs a seam, add a package-private one (approved by the user), behavior-preserving, with a short comment.
-   - `HttpSessionDisposeListener` / `WebsocketSessionManager` warnings: assert, with a mocked `HttpSession` whose `getId()` returns a marker string, that the captured warn message does not contain the marker (add to `WebsocketSessionManagerTest`; a small new `HttpSessionDisposeListenerTest` for the listener).
+   - `HttpSessionDisposeListener` / `WebsocketSessionManager` warnings: assert, with a mocked `HttpSession` whose `getId()` returns a marker string, that the captured warn message contains the first 7 characters but not the full marker (add to `WebsocketSessionManagerTest`; a small new `HttpSessionDisposeListenerTest` for the listener).
 8. Run `getCompilationErrors`, then the new and touched tests with `runJUnitTests` (`junitVersion: "6"`), then the full `mvn -B -f sablo/pom.xml clean install` (80% JaCoCo gate).
 9. Logging facts (verified): all sablo classes log through `org.slf4j.Logger` (`LoggerFactory`), with log4j2 only as backend (`log4j-slf4j2-impl`, `log4j-core` 2.24.0 in `pom.xml` and `.classpath`; `Log4JToConsoleTest` already configures it). New code keeps using slf4j only. Tests capture events with a log4j-core appender attached to the logger by name (the slf4j logger name is the log4j logger name).
 
@@ -75,7 +75,7 @@ No protocol change, no change to the TiNG client (`servoy-eclipse`) and no `.ts`
 - [ ] No log statement in `SecureStringPropertyType` contains the encrypted or decrypted value or token.
 - [ ] `ConsoleLoggerServiceHandler` logs `message` (after `getInformationMessage`) and `methodName` with CR/LF escaped; ordinary and multi-line text stays readable.
 - [ ] The `Origin` header in `GetHttpSessionConfigurator` and `msg` in `WebsocketEndpoint` are neutralised in the log; `msg` and the `Origin` value are capped at 386 characters.
-- [ ] `HttpSessionDisposeListener` and `WebsocketSessionManager` no longer log the HTTP session id.
+- [ ] `HttpSessionDisposeListener` and `WebsocketSessionManager` log only the first 7 characters of the HTTP session id, never the full id.
 - [ ] `GetHttpSessionConfigurator.checkOrigin` returns exactly the same values as before.
 - [ ] No new public/protected API; no `MANIFEST.MF`, `pom.xml`, `.classpath` or `pom_only_dep.xml` change.
 - [ ] New tests pass; whole suite and the 80% coverage gate pass; no new compile errors or SpotBugs high-severity findings.

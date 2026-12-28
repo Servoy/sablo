@@ -57,13 +57,15 @@ public class HttpSessionDisposeListenerTest
 	}
 
 	@Test
-	public void shouldWarnWithoutSessionIdWhenDisposedUnexpectedly()
+	public void shouldWarnWithOnlyTheSessionIdPrefixWhenDisposedUnexpectedly()
 	{
 		new HttpSessionDisposeListener().valueUnbound(event);
 
 		assertEquals(1, capture.messages().size());
 		assertEquals("WARN", capture.levels().get(0));
 		assertTrue(capture.messages().get(0).contains("not expected"));
+		// the first 7 chars (same as WebsocketSessionKey#toString) are logged so the session can be traced, but not the full id
+		assertTrue(capture.messages().get(0).contains("Session id: " + SESSION_ID_MARKER.substring(0, 7)));
 		assertFalse(capture.messages().get(0).contains(SESSION_ID_MARKER));
 	}
 
