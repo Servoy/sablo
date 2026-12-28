@@ -808,7 +808,7 @@ public class JSONUtils
 		Object obj1Converted = convertJsonElement(json1, keysToIgnoreRegex);
 		Object obj2Converted = convertJsonElement(json2, keysToIgnoreRegex);
 
-		return obj1Converted == null ? obj1Converted == null : obj1Converted.equals(obj2Converted);
+		return obj1Converted == null ? obj2Converted == null : obj1Converted.equals(obj2Converted);
 	}
 
 	private static Object convertJsonElement(Object elem, String keysToIgnoreRegex)

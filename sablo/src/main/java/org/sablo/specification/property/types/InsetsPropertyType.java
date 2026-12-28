@@ -20,6 +20,8 @@ import java.awt.Insets;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONWriter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.property.IBrowserConverterContext;
 import org.sablo.specification.property.IClassPropertyType;
@@ -35,6 +37,8 @@ public class InsetsPropertyType extends DefaultPropertyType<Insets> implements I
 
 	public static final InsetsPropertyType INSTANCE = new InsetsPropertyType();
 	public static final String TYPE_NAME = "insets";
+
+	private static final Logger log = LoggerFactory.getLogger(InsetsPropertyType.class.getCanonicalName());
 
 	protected InsetsPropertyType()
 	{
@@ -56,16 +60,28 @@ public class InsetsPropertyType extends DefaultPropertyType<Insets> implements I
 		int left = 0;
 		if (newValue instanceof JSONObject)
 		{
-			String paddingTop = ((JSONObject)newValue).optString("paddingTop", "0px");
-			top = Integer.parseInt(paddingTop.substring(0, paddingTop.length() - 2));
-			String paddingLeft = ((JSONObject)newValue).optString("paddingLeft", "0px");
-			left = Integer.parseInt(paddingLeft.substring(0, paddingLeft.length() - 2));
-			String paddingBottom = ((JSONObject)newValue).optString("paddingBottom", "0px");
-			bottom = Integer.parseInt(paddingBottom.substring(0, paddingBottom.length() - 2));
-			String paddingRight = ((JSONObject)newValue).optString("paddingRight", "0px");
-			right = Integer.parseInt(paddingRight.substring(0, paddingRight.length() - 2));
+			JSONObject json = (JSONObject)newValue;
+			top = parsePadding(json.optString("paddingTop", "0px"), previousValue != null ? previousValue.top : 0);
+			left = parsePadding(json.optString("paddingLeft", "0px"), previousValue != null ? previousValue.left : 0);
+			bottom = parsePadding(json.optString("paddingBottom", "0px"), previousValue != null ? previousValue.bottom : 0);
+			right = parsePadding(json.optString("paddingRight", "0px"), previousValue != null ? previousValue.right : 0);
 		}
 		return new Insets(top, left, bottom, right);
+	}
+
+	private static int parsePadding(String value, int fallback)
+	{
+		String parsable = value;
+		if (parsable.endsWith("px")) parsable = parsable.substring(0, parsable.length() - 2);
+		try
+		{
+			return Integer.parseInt(parsable.trim());
+		}
+		catch (NumberFormatException e)
+		{
+			log.warn("Invalid padding received from browser: '" + value + "'; using " + fallback);
+			return fallback;
+		}
 	}
 
 
