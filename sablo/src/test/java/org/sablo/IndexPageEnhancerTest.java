@@ -123,8 +123,66 @@ public class IndexPageEnhancerTest
 
 		String result = enhance("n=##number## x=##nothing## t=\"##text##\"", vars, null, null, null, null, null, null);
 
-		assertTrue(result.startsWith("n=5 x=null t=\""));
-		assertTrue(result.contains("say \\\"hi\\\" $1"));
+		assertEquals("n=5 x=null t=\"say &quot;hi&quot; $1\"", result);
+	}
+
+	@Test
+	public void shouldHtmlEscapeSubstitutedValues() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("v", "<b>a & b</b> \"q\" 's'");
+
+		String result = enhance("<title>##v##</title>", vars, null, null, null, null, null, null);
+
+		assertEquals("<title>&lt;b&gt;a &amp; b&lt;/b&gt; &quot;q&quot; &#39;s&#39;</title>", result);
+	}
+
+	@Test
+	public void shouldKeepAttributeBoundariesWhenValueHasQuotes() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("lang", "en' onload='x");
+		vars.put("base", "/a\" onclick=\"y");
+
+		String result = enhance("<html lang='##lang##'><base href=\"##base##\">", vars, null, null, null, null, null, null);
+
+		assertEquals("<html lang='en&#39; onload=&#39;x'><base href=\"/a&quot; onclick=&quot;y\">", result);
+	}
+
+	@Test
+	public void shouldLeavePlainValuesUnchanged() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("p", "/ctx/solutions/my-sol_1.0/index");
+
+		assertEquals("base=/ctx/solutions/my-sol_1.0/index", enhance("base=##p##", vars, null, null, null, null, null, null));
+	}
+
+	@Test
+	public void shouldKeepDollarAndBackslashInSubstitutedValues() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("v", "a$1b\\c\\$d$");
+
+		assertEquals("[a$1b\\c\\$d$]", enhance("[##v##]", vars, null, null, null, null, null, null));
+	}
+
+	@Test
+	public void shouldEscapeAmpersandInQuerystringValue() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("querystring", "a=b&c=d");
+
+		assertEquals("src=\"x?a=b&amp;c=d\"", enhance("src=\"x?##querystring##\"", vars, null, null, null, null, null, null));
+	}
+
+	@Test
+	public void shouldNotEscapeNumberValues() throws Exception
+	{
+		Map<String, Object> vars = new HashMap<>();
+		vars.put("n", Double.valueOf(1.5));
+
+		assertEquals("n=1.5", enhance("n=##n##", vars, null, null, null, null, null, null));
 	}
 
 	@Test
