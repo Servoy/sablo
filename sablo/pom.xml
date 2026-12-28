@@ -31,6 +31,7 @@
         <log4j-version>2.24.0</log4j-version>
         <jenkins.javascript_tests.reportsDirectory>target/protractor-reports</jenkins.javascript_tests.reportsDirectory>
         <test.script>test</test.script>
+        <maven.test.skip>false</maven.test.skip>
         <jacoco.version>0.8.12</jacoco.version>
         <!-- Default so surefire still gets a valid (empty) argLine token when jacoco:prepare-agent did not run;
              prepare-agent overrides it with the -javaagent argument. -->
@@ -231,7 +232,7 @@
                                     <goal>npm</goal>
                                 </goals>
                                 <configuration>
-                                    <skipTests>${maven.test.skip}</skipTests>
+                                    <skip>${maven.test.skip}</skip>
                                     <arguments>run ${test.script}</arguments>
                                 </configuration>
                             </execution>
