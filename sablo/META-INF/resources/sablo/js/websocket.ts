@@ -682,7 +682,7 @@ webSocketModule.factory('$propertyWatchUtils', function ($typesRegistry: sablo.I
 		for (let a in queryArgs)
 		{
 			if (queryArgs.hasOwnProperty(a)) {
-				new_uri += a+"="+queryArgs[a]+"&";
+				new_uri += encodeURIComponent(a)+"="+encodeURIComponent(queryArgs[a])+"&";
 			}
 		}
 		
