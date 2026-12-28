@@ -54,6 +54,16 @@ final class LogSanitizer
 	}
 
 	/**
+	 * The http session id is a bearer credential, so only its first 7 characters are logged. This is the same prefix that
+	 * {@link WebsocketSessionKey#toString()} uses, so the log line can be matched with the websocket session keys in the log.
+	 */
+	static String shortSessionId(String httpSessionId)
+	{
+		if (httpSessionId == null) return null;
+		return httpSessionId.length() <= 7 ? httpSessionId : httpSessionId.substring(0, 7);
+	}
+
+	/**
 	 * Sanitises, then if the result is longer than maxLength cuts it and appends "...(truncated, N chars total)".
 	 */
 	static String sanitizeForLog(String s, int maxLength)

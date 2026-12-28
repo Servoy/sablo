@@ -219,7 +219,9 @@ public class WebsocketSessionManager
 									HttpSessionDisposeListener listener = (HttpSessionDisposeListener)httpSession
 										.getAttribute(HttpSessionDisposeListener.DISPOSE_LISTENER_KEY);
 									if (listener != null) listener.goingToBeDisposed();
-									else log.warn("No HttpSessionDisposeListener found on http session when last websocket session disposed");
+									// only a short prefix of the session id is logged (it is a bearer credential), the same prefix as WebsocketSessionKey#toString()
+									else log.warn("No HttpSessionDisposeListener found on http session " + LogSanitizer.shortSessionId(httpSession.getId()) +
+										" when last websocket session disposed");
 									httpSession.invalidate();
 								}
 							}
