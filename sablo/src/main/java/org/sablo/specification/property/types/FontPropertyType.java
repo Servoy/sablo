@@ -20,6 +20,8 @@ import java.awt.Font;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONWriter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.property.IBrowserConverterContext;
 import org.sablo.specification.property.IClassPropertyType;
@@ -35,6 +37,8 @@ public class FontPropertyType extends DefaultPropertyType<Font> implements IClas
 
 	public static final FontPropertyType INSTANCE = new FontPropertyType();
 	public static final String TYPE_NAME = "font";
+
+	private static final Logger log = LoggerFactory.getLogger(FontPropertyType.class.getCanonicalName());
 
 	protected FontPropertyType()
 	{
@@ -56,11 +60,20 @@ public class FontPropertyType extends DefaultPropertyType<Font> implements IClas
 		if (newValue instanceof JSONObject)
 		{
 			fontFamily = ((JSONObject)newValue).optString("fontFamily", fontFamily);
-			String fontSize = ((JSONObject)newValue).optString("fontSize");
-			if (fontSize != null)
+			if (((JSONObject)newValue).has("fontSize"))
 			{
-				if (fontSize.endsWith("px")) fontSize = fontSize.substring(0, fontSize.length() - 2);
-				size = Integer.parseInt(fontSize);
+				String fontSize = ((JSONObject)newValue).optString("fontSize");
+				String parsable = fontSize;
+				if (parsable.endsWith("px")) parsable = parsable.substring(0, parsable.length() - 2);
+				try
+				{
+					size = Integer.parseInt(parsable.trim());
+				}
+				catch (NumberFormatException e)
+				{
+					// keep the previous size (or the default)
+					log.warn("Invalid fontSize received from browser: '" + fontSize + "'; keeping size " + size);
+				}
 			}
 			if ("bold".equals(((JSONObject)newValue).opt("fontWeight")))
 			{
