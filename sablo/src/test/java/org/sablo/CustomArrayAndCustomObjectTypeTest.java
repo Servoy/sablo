@@ -17,6 +17,7 @@ package org.sablo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.skyscreamer.jsonassert.JSONAssert.assertEquals;
@@ -105,11 +106,9 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("typesReject"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same && (o == array2.get(i++));
-		assertFalse(same);
+		// the maps are wrapped by the smart array, so the elements are not the instances that were given
+		assertNotSame(array[0], array2.get(0));
+		assertNotSame(array[1], array2.get(1));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 
@@ -175,11 +174,9 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("types"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same | (o != array2.get(i++));
-		assertTrue(same);
+		// the maps are wrapped by the smart array, so the elements are not the instances that were given
+		assertNotSame(array[0], array2.get(0));
+		assertNotSame(array[1], array2.get(1));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 
@@ -246,11 +243,9 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("types"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same | (o != array2.get(i++));
-		assertTrue(same);
+		// the maps are wrapped by the smart array, so the elements are not the instances that were given
+		assertNotSame(array[0], array2.get(0));
+		assertNotSame(array[1], array2.get(1));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 
@@ -302,11 +297,8 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("simpleArrayReject"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same | (o != array2.get(i++));
-		assertTrue(same);
+		for (int i = 0; i < array.length; i++)
+			assertEquals(array[i], array2.get(i));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 
@@ -344,11 +336,8 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("simpleArrayAllow"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same | (o != array2.get(i++));
-		assertTrue(same);
+		for (int i = 0; i < array.length; i++)
+			assertEquals(array[i], array2.get(i));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 
@@ -383,11 +372,8 @@ public class CustomArrayAndCustomObjectTypeTest extends Log4JToConsoleTest
 
 		ChangeAwareList<Object, Object> array2 = (ChangeAwareList)component.getProperty("simpleArrayElReject"); // ChangeAwareList
 
-		boolean same = true;
-		int i = 0;
-		for (Object o : array)
-			same = same | (o != array2.get(i++));
-		assertTrue(same);
+		for (int i = 0; i < array.length; i++)
+			assertEquals(array[i], array2.get(i));
 
 		TypedData<Map<String, Object>> properties = component.getProperties();
 

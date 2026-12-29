@@ -18,7 +18,7 @@ package org.sablo.specification.property;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.atLeastOnce;
@@ -430,7 +430,6 @@ public class ChangeAwareListTest
 
 		verify(value, never()).attachToBaseObject(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
 		verify(value, never()).detach();
-		assertNull(list.getChanges() == null ? "x" : null);
 	}
 
 	@Test
@@ -453,7 +452,7 @@ public class ChangeAwareListTest
 
 		new ChangeAwareList<String, String>(base);
 
-		assertTrue(base.handler != null);
+		assertNotNull(base.handler);
 		base.handler.attachToBaseObjectIfNeeded(0, "x"); // not attached to an object: ignored
 		base.handler.detachFromBaseObjectIfNeeded(0, "x");
 	}

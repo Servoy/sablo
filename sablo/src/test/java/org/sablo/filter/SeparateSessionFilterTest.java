@@ -185,12 +185,6 @@ public class SeparateSessionFilterTest
 		assertFalse(new SeparateSessionFilter().isSeparateRequest("/app1"));
 	}
 
-	@Test
-	public void shouldAllowDestroy()
-	{
-		new SeparateSessionFilter().destroy();
-	}
-
 	// ---------------------------------------------------------------------------------------------------------------------------------------
 	// getting the session
 

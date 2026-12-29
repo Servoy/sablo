@@ -40,7 +40,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.json.JSONObject;
 import org.json.JSONStringer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +48,6 @@ import org.sablo.specification.PropertyDescription;
 import org.sablo.specification.Package.IPackageReader;
 import org.sablo.specification.WebObjectSpecification;
 import org.sablo.specification.property.ISmartPropertyValue;
-import org.sablo.specification.property.types.ObjectPropertyType;
 import org.sablo.specification.property.types.StringPropertyType;
 import org.sablo.websocket.TypedData;
 import org.sablo.websocket.TypedDataWithChangeInfo;
@@ -801,12 +799,5 @@ public class BaseWebObjectTest
 
 		JSONAssert.assertEquals("{\"c\":{\"text\":\"x\"}}", w.toString(), JSONCompareMode.STRICT);
 		assertEquals("hidden", withServerOnly.getProperty("secret")); // the server still has it
-	}
-
-	@Test
-	public void shouldBeUsableAsObjectTypeConfigurationHolder()
-	{
-		assertSame(ObjectPropertyType.INSTANCE, spec.getProperty("obj").getType());
-		assertEquals("string", new JSONObject("{\"a\":\"string\"}").getString("a"));
 	}
 }

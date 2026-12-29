@@ -228,9 +228,9 @@ public class IndexPageEnhancerTest
 		List<String> notGrouping = (List<String>)IndexPageEnhancer.getAllContributions(Boolean.FALSE, null)[1];
 		List<String> all = (List<String>)IndexPageEnhancer.getAllContributions(null, null)[1];
 
-		assertTrue(all.containsAll(grouping));
-		assertTrue(all.containsAll(notGrouping));
-		assertTrue(grouping.size() + notGrouping.size() >= all.size() || all.size() >= grouping.size());
+		// neither lib1 nor lib2 (nor their libraries) opt out of grouping, so everything is on the grouping side
+		assertEquals(all, grouping);
+		assertTrue(notGrouping.isEmpty());
 	}
 
 	@Test

@@ -181,11 +181,11 @@ public class ObjectPropertyTypeTest
 	public void shouldConvertDateFromBrowser()
 	{
 		JSONObject date = new JSONObject();
-		date.put(JSONUtils.CONVERSION_CL_SIDE_TYPE_KEY, "Date");
+		date.put(JSONUtils.CONVERSION_CL_SIDE_TYPE_KEY, DatePropertyType.TYPE_NAME);
 		date.put(JSONUtils.VALUE_KEY, 1000L);
 
 		Object result = TYPE.fromJSON(date, null, null, null, null);
 
-		assertTrue(result instanceof Date || result == date); // a date is converted by the date type, anything else stays
+		assertEquals(new Date(1000L), result);
 	}
 }

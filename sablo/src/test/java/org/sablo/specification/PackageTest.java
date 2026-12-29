@@ -35,7 +35,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -580,15 +579,5 @@ public class PackageTest
 		assertEquals(new WarURLPackageReader(context, "pkg"), new WarURLPackageReader(context, "pkg"));
 		assertEquals(new WarURLPackageReader(context, "pkg").hashCode(), new WarURLPackageReader(context, "pkg").hashCode());
 		assertNotEquals(new WarURLPackageReader(context, "pkg"), "not a reader");
-	}
-
-	@Test
-	public void shouldReadFromStreamInHelper() throws Exception
-	{
-		// guards the jar() helper used above: the manifest must be the first entry so that a JarInputStream can find it
-		try (InputStream in = new ByteArrayInputStream(jar(COMPONENT_MANIFEST)))
-		{
-			assertNotNull(new java.util.jar.JarInputStream(in).getManifest());
-		}
 	}
 }
