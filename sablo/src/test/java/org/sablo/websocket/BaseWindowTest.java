@@ -158,8 +158,9 @@ public class BaseWindowTest
 	private ClientService service(String scriptingName)
 	{
 		ClientService service = mock(ClientService.class);
+		WebObjectSpecification specification = mock(WebObjectSpecification.class);
 		when(service.getScriptingName()).thenReturn(scriptingName);
-		when(service.getSpecification()).thenReturn(mock(WebObjectSpecification.class));
+		when(service.getSpecification()).thenReturn(specification);
 		when(service.getAndClearChanges()).thenReturn(typedData(new HashMap<>()));
 		return service;
 	}
@@ -756,7 +757,8 @@ public class BaseWindowTest
 		ClientService service = service("svc");
 		WebObjectApiFunctionDefinition api = new WebObjectApiFunctionDefinition("doIt");
 		api.setPreDataServiceCall(true);
-		when(service.getSpecification().getApiFunction("doIt")).thenReturn(api);
+		WebObjectSpecification specification = service.getSpecification();
+		when(specification.getApiFunction("doIt")).thenReturn(api);
 		connect();
 
 		window.executeAsyncServiceCall(service, "doIt", null, null);
