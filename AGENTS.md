@@ -56,8 +56,18 @@ Every file inside an Eclipse project (here: `sablo/`) MUST be edited through the
 - **Creating/overwriting:** `tools["eclipse-coder"].createFile`, `replaceFileContent`.
 - **Editing:** `tools["eclipse-coder"].applyPatch`, `insertIntoFile`, `replaceString`, `applyTextEdits`, `deleteLinesInFile`.
 - **Searching:** `tools["eclipse-ide"].fileSearch`, `fileSearchRegExp`, `findFiles`, `findReferences`. Use `grep`/`glob` only for non-code files or when Eclipse search finds nothing.
-- **Git:** `tools["eclipse-git"]` (`gitStatus`, `gitDiff`, `gitAdd`, `gitCommit`, `gitLog`, ...) instead of shell `git`.
-- **Testing:** `tools["eclipse-ide"].runJUnitTests` (use `findTestClasses` to discover tests) instead of shell test commands.
+- **Git:** `tools["eclipse-git"]` (`gitStatus`, `gitDiff`, `gitAdd`, `gitRemove` (stage a deletion), `gitCommit`, `gitLog`, ...) instead of shell `git`.
+- **Testing:** `tools["eclipse-ide"].runJUnitTests` (use `findTestClasses` to discover tests) instead of shell test commands. `listTestRuns` and `getTestRunResults` (`runId` or `file`) re-read the results of earlier runs without re-running. `findTestNGTests`/`runTestNGTests` exist but this repo uses JUnit 6 only.
+- **Edit safety parameters (`eclipse-coder`):** `replaceString`, `applyPatch`, `applyTextEdits`, `insertIntoFile`, `deleteLinesInFile`, `replaceFileContent` and `normalizeLineDelimiters` accept `preview` (show the result without writing it) and `expectedModificationStamp` (the edit is rejected if the file changed since you read it, so it will not overwrite a concurrent edit by the user or another tool). `applyPatch` also accepts `showDialog`. When `oldString` of `replaceString` occurs more than once, narrow it with `startLine`/`endLine` or pick a match with `occurrence`/`occurrenceIndex`.
+- **Editor / project state:** `getCurrentlyOpenedFile`, `getEditorSelection`, `openFile` (open a file at a line/column), `listProjects`, `openProject`, `closeProject`, `deleteProject` (destructive: ask first).
+
+### Build, problems and logs (`eclipse-ide`)
+
+- **Build:** `buildWorkspace` (`buildKind`, optional `refreshBeforeBuild`) builds the workspace and reports problems; `cleanProjects` cleans and rebuilds the named projects.
+- **Only the new problems:** call `markProblems` before your change, then `getCompilationErrors` with `sinceMark: true` to see just the problems introduced since the mark.
+- **Eclipse error log:** `getErrorLogStatus`, `markErrorLog` then `getErrorLog` with `sinceMark: true` (`severity`, `includeStack` filter), `clearErrorLog`. Mark before launching or testing, then read the log to catch exceptions the Developer logged.
+- **Console:** `getConsoleOutput` (`consoleName`, `maxLines`, `includeAllConsoles`) reads console output of launched applications and Maven builds.
+- **Export:** `exportJar` (`projectNames`, `outputPath`) exports projects to a jar.
 
 The built-in `edit`/`write` are acceptable only for files outside any Eclipse project: repo-root docs (`AGENTS.md`, `README.md`), the `Jenkinsfile`, `opencode.json`, scripts. When in doubt, use `eclipse-coder`.
 
@@ -96,7 +106,7 @@ Sablo is consumed by other repos (servoy-client, servoy-eclipse). Before renamin
 
 After any change made through the Eclipse tools:
 
-1. Call `tools["eclipse-ide"].getCompilationErrors(...)` immediately.
+1. Call `tools["eclipse-ide"].getCompilationErrors(...)` immediately. Pair it with an earlier `markProblems` and `sinceMark: true` to isolate your own errors.
 2. If there are errors, review the returned quick fixes.
 3. Apply safe, applicable ones with `tools["eclipse-ide"].executeQuickFix` (`markerId` and `proposalIndex`).
 4. Re-check until the workspace is clean.
