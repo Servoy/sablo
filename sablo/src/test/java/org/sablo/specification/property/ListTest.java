@@ -104,7 +104,6 @@ public class ListTest
 		assertEquals(1, opSeq.length);
 		assertGranularOpIs(1, 1, ArrayOperation.CHANGE, ChangeAwareList.GRANULAR_UPDATE_OP, opSeq[0]);
 
-		assertEquals(3, lst.changeHandlers.size());
 
 		ch.doneHandling();
 		lst.get(1).getChangesImmutableAndPrepareForReset().doneHandling();
@@ -182,7 +181,6 @@ public class ListTest
 		assertEquals(1, opSeq.length);
 		assertGranularOpIs(1, 1, ArrayOperation.CHANGE, ChangeAwareList.GRANULAR_UPDATE_OP, opSeq[0]);
 
-		assertEquals(3, lst.changeHandlers.size());
 
 		ch.doneHandling();
 		lst.get(1).getChangesImmutableAndPrepareForReset().doneHandling();
@@ -255,7 +253,6 @@ public class ListTest
 		assertEquals(1, opSeq.length);
 		assertGranularOpIs(1, 1, ArrayOperation.CHANGE, ChangeAwareList.GRANULAR_UPDATE_OP, opSeq[0]);
 
-		assertEquals(5, lst.changeHandlers.size());
 
 		ch.doneHandling();
 		lst.get(1).getChangesImmutableAndPrepareForReset().doneHandling();

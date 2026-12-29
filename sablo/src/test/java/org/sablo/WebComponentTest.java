@@ -118,7 +118,7 @@ public class WebComponentTest
 
 		assertTrue(component.setProperty("size", new Dimension(10, 10)));
 
-		Map<String, Object> properties = component.getRawPropertiesWithoutDefaults();
+		Map<String, Object> properties = component.getProperties().content;
 		assertNotNull(properties.get("size"));
 
 		assertEquals(new Dimension(10, 10), properties.get("size"));
@@ -128,7 +128,7 @@ public class WebComponentTest
 		assertEquals(new JSONObject("{\"name\":\"test\",\"size\":{\"width\":10,\"height\":10}}"), new JSONObject(msg), true);
 
 		component.putBrowserProperty("size", new JSONObject("{\"width\":20,\"height\":20}"));
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("size"));
 
 		assertEquals(new Dimension(20, 20), properties.get("size"));
@@ -147,7 +147,7 @@ public class WebComponentTest
 
 		assertTrue(component.setProperty("background", Color.black));
 
-		Map<String, Object> properties = component.getRawPropertiesWithoutDefaults();
+		Map<String, Object> properties = component.getProperties().content;
 		assertNotNull(properties.get("background"));
 
 		assertEquals(Color.black, properties.get("background"));
@@ -160,7 +160,7 @@ public class WebComponentTest
 		JSONAssert.assertEquals(expected, actual, JSONCompareMode.NON_EXTENSIBLE);
 
 		component.putBrowserProperty("background", "#ff0000");
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("background"));
 
 		assertEquals(Color.red, properties.get("background"));
@@ -179,7 +179,7 @@ public class WebComponentTest
 
 		assertTrue(component.setProperty("font", new Font("SansSerif", Font.BOLD, 12)));
 
-		Map<String, Object> properties = component.getRawPropertiesWithoutDefaults();
+		Map<String, Object> properties = component.getProperties().content;
 		assertNotNull(properties.get("font"));
 
 		assertEquals(new Font("SansSerif", Font.BOLD, 12), properties.get("font"));
@@ -191,7 +191,7 @@ public class WebComponentTest
 			new JSONObject(msg), true);
 
 		component.putBrowserProperty("font", new JSONObject("{\"fontStyle\":\"italic\",\"fontSize\":\"10px\",\"fontFamily\":\"SansSerif, Verdana, Arial\"}"));
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("font"));
 
 		Font font = (Font)component.getProperty("font");
@@ -213,7 +213,7 @@ public class WebComponentTest
 
 		assertTrue(component.setProperty("location", new Point(10, 10)));
 
-		Map<String, Object> properties = component.getRawPropertiesWithoutDefaults();
+		Map<String, Object> properties = component.getProperties().content;
 		assertNotNull(properties.get("location"));
 
 		assertEquals(new Point(10, 10), properties.get("location"));
@@ -223,7 +223,7 @@ public class WebComponentTest
 		assertEquals(new JSONObject("{\"location\":{\"x\":10,\"y\":10},\"name\":\"test\"}"), new JSONObject(msg), true);
 
 		component.putBrowserProperty("location", new JSONObject("{\"x\":20,\"y\":20}"));
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("location"));
 
 		assertEquals(new Point(20, 20), properties.get("location"));
@@ -244,7 +244,7 @@ public class WebComponentTest
 
 		assertTrue(component.setProperty("atype", customType));
 
-		Map<String, Object> properties = component.getRawPropertiesWithoutDefaults();
+		Map<String, Object> properties = component.getProperties().content;
 		assertNotNull(properties.get("atype"));
 
 		assertEquals(customType, properties.get("atype"));
@@ -266,7 +266,7 @@ public class WebComponentTest
 		component.putBrowserProperty("atype",
 			new JSONObject(
 				"{\"vEr\":2,\"v\":{\"name\":\"myNAME\",\"active\":false,\"text\":\"test\",\"foreground\":\"#ffffff\",\"size\":{\"width\":10,\"height\":10}}}"));
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("atype"));
 		assertSame(properties.get("atype"), component.getProperty("atype"));
 
@@ -280,7 +280,7 @@ public class WebComponentTest
 		// for now we don't allow it..
 		component.putBrowserProperty("atype",
 			new JSONObject("{\"vEr\":0,\"v\":{\"name\":\"YOURname\",\"notintype\":false,\"text\":\"test\",\"size\":{\"width\":10,\"height\":10}}}"));
-		properties = component.getRawPropertiesWithoutDefaults();
+		properties = component.getProperties().content;
 		assertNotNull(properties.get("atype"));
 		assertSame(properties.get("atype"), component.getProperty("atype"));
 

@@ -16,6 +16,7 @@
 package org.sablo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -148,6 +149,7 @@ public class WrapperTypeTest
 	public static void setUp() throws Exception
 	{
 
+		// TypesRegistry has no way to remove a type again; the type is only used by the spec of this test, so leaving it registered affects no other test
 		TypesRegistry.addType(new MyWrapperType());
 		InputStream is = WrapperTypeTest.class.getResourceAsStream("WebComponentTest.manifest");
 		byte[] bytes = new byte[is.available()];
@@ -191,12 +193,12 @@ public class WrapperTypeTest
 
 		component.putBrowserProperty("somepropp", "tester");
 
-		assertTrue(component.getRawPropertiesWithoutDefaults().get("somepropp") instanceof MyWrapper);
+		assertInstanceOf(MyWrapper.class, component.getProperties().content.get("somepropp")); // the properties hold the wrapped value
 
 		assertEquals("tester", component.getProperty("somepropp"));
 
 		component.putBrowserProperty("somepropp", new JSONObject("{\"string\":\"test\"}"));
-		assertTrue(component.getRawPropertiesWithoutDefaults().get("somepropp") instanceof MyWrapper);
+		assertInstanceOf(MyWrapper.class, component.getProperties().content.get("somepropp")); // the properties hold the wrapped value
 
 		assertEquals("test", component.getProperty("somepropp"));
 	}

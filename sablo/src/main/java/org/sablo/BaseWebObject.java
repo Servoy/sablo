@@ -581,16 +581,6 @@ public abstract class BaseWebObject implements IWebObjectContext
 		return object;
 	}
 
-	/**
-	 * For testing only.
-	 *
-	 * DO NOT USE THIS METHOD; when possible please use {@link #getProperty(String)}, {@link #getProperties()} or {@link #getAllPropertyNames(boolean)} instead.
-	 */
-	Map<String, Object> getRawPropertiesWithoutDefaults()
-	{
-		return properties;
-	}
-
 	public TypedData<Map<String, Object>> getProperties()
 	{
 		if (properties.isEmpty())
