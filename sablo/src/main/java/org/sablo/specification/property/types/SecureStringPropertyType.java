@@ -70,7 +70,11 @@ public class SecureStringPropertyType extends DefaultPropertyType<String> implem
 		secretString = key;
 	}
 
-	// package-private, behavior-preserving test seam: lets a test supply an unusable key to force an encrypt/decrypt failure
+	/**
+	 * Seam: lets a test supply an unusable key to force an encrypt/decrypt failure; behaviour of the public constructor is unchanged.
+	 *
+	 * @param key the key to encrypt and decrypt with
+	 */
 	SecureStringPropertyType(SecretKey key)
 	{
 		secretString = key;
