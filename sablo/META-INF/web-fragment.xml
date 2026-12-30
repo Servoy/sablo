@@ -2,7 +2,7 @@
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
                                   https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
-              version="6.0">
+              version="6.0" metadata-complete="true">
 	<name>sablo</name>
 	<filter>
 		<filter-name>SecurityFilter</filter-name>
