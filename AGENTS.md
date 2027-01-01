@@ -32,65 +32,16 @@ Other things to know:
 
 ---
 
-## 2. Prioritize Eclipse MCP Tools Over Standard Tools
+## 2. Eclipse MCP Tools
 
-This is an Eclipse workspace. **Always prefer the Eclipse MCP tools** over generic command-line or filesystem tools so the JDT index, builder and classpath stay in sync.
+Eclipse MCP tool rules (Code Mode via `execute`, studying Java with the JDT tools, `eclipse-coder` for writes, compile and quick-fix loop, `eclipse-git` usage, build/log/console, running tests, navigation): `servoy-eclipse/opencode_instructions/eclipse-tools.md`, loaded via `/install-skills`; read it if it is not in your instructions. What follows is specific to this repo.
 
-### Everything runs through Code Mode: read this first
-
-The Eclipse MCP servers (`eclipse-coder`, `eclipse-ide`, `eclipse-git`, `eclipse-pde`, `eclipse-runner`, `eclipse-context`) and other MCP tools (`memory`, `time`, `jenkins`) are exposed **only through Code Mode**. There is no direct top-level tool for them.
-
-- Call them from JavaScript inside the **`execute`** tool, by exact catalog path with bracket notation:
-  - `await tools["eclipse-coder"].replaceString({ ... })`
-  - `await tools["eclipse-ide"].getCompilationErrors({ ... })`
-  - `await tools["eclipse-git"].gitStatus({ ... })`
-- Never call them as plain tools (`eclipse-coder_replaceString`) or with other spellings (`tools.eclipse_ide...`). Those do not exist. If a call fails with "No tool named ...", fix the call by wrapping it in `execute` with the bracket form; do **not** fall back to the built-in `edit`/`write`.
-- The catalog is partial. If a tool is not listed, find it with `search(...)` inside an `execute` script, then call it by the returned `path`. Do not guess names.
-- Only the built-in `read`, `grep`, `glob` and `shell` are called directly, for the narrow cases below.
-
-### File operations: MANDATORY
-
-Every file inside an Eclipse project (here: `sablo/`) MUST be edited through the `eclipse-coder` tools, never the built-in `edit`/`write`. Writing behind Eclipse's back desyncs the open editor, the JDT model, incremental compilation and local history.
-
-- **Reading:** `tools["eclipse-ide"].readProjectResource`, `getSource`, `getFilteredSource`, `getMethodSource`, `getClassOutline`.
-- **Creating/overwriting:** `tools["eclipse-coder"].createFile`, `replaceFileContent`.
-- **Editing:** `tools["eclipse-coder"].applyPatch`, `insertIntoFile`, `replaceString`, `applyTextEdits`, `deleteLinesInFile`.
-- **Searching:** `tools["eclipse-ide"].fileSearch`, `fileSearchRegExp`, `findFiles`, `findReferences`. Use `grep`/`glob` only for non-code files or when Eclipse search finds nothing.
-- **Git:** `tools["eclipse-git"]` (`gitStatus`, `gitDiff`, `gitAdd`, `gitRemove` (stage a deletion), `gitCommit`, `gitLog`, ...) instead of shell `git`.
-- **Testing:** `tools["eclipse-ide"].runJUnitTests` (use `findTestClasses` to discover tests) instead of shell test commands. `listTestRuns` and `getTestRunResults` (`runId` or `file`) re-read the results of earlier runs without re-running. `findTestNGTests`/`runTestNGTests` exist but this repo uses JUnit 6 only.
-- **Edit safety parameters (`eclipse-coder`):** `replaceString`, `applyPatch`, `applyTextEdits`, `insertIntoFile`, `deleteLinesInFile`, `replaceFileContent` and `normalizeLineDelimiters` accept `preview` (show the result without writing it) and `expectedModificationStamp` (the edit is rejected if the file changed since you read it, so it will not overwrite a concurrent edit by the user or another tool). `applyPatch` also accepts `showDialog`. When `oldString` of `replaceString` occurs more than once, narrow it with `startLine`/`endLine` or pick a match with `occurrence`/`occurrenceIndex`.
-- **Editor / project state:** `getCurrentlyOpenedFile`, `getEditorSelection`, `openFile` (open a file at a line/column), `listProjects`, `openProject`, `closeProject`, `deleteProject` (destructive: ask first).
-
-### Build, problems and logs (`eclipse-ide`)
-
-- **Build:** `buildWorkspace` (`buildKind`, optional `refreshBeforeBuild`) builds the workspace and reports problems; `cleanProjects` cleans and rebuilds the named projects.
-- **Only the new problems:** call `markProblems` before your change, then `getCompilationErrors` with `sinceMark: true` to see just the problems introduced since the mark.
-- **Eclipse error log:** `getErrorLogStatus`, `markErrorLog` then `getErrorLog` with `sinceMark: true` (`severity`, `includeStack` filter), `clearErrorLog`. Mark before launching or testing, then read the log to catch exceptions the Developer logged.
-- **Console:** `getConsoleOutput` (`consoleName`, `maxLines`, `includeAllConsoles`) reads console output of launched applications and Maven builds.
-- **Export:** `exportJar` (`projectNames`, `outputPath`) exports projects to a jar.
-
-The built-in `edit`/`write` are acceptable only for files outside any Eclipse project: repo-root docs (`AGENTS.md`, `README.md`), the `Jenkinsfile`, `opencode.json`, scripts. When in doubt, use `eclipse-coder`.
-
-> **Long-running operations** (builds, tests, refactors) run asynchronously. Every Eclipse server has `listOperations`, `getOperationStatus` and `cancelOperation`. When a tool returns an `operationId`, poll `getOperationStatus` until it finishes.
-
-### Exact Java facts vs semantic orientation
-
-- **Eclipse MCP (`eclipse-ide`) is the live source of truth for Java**: `getMethodCallHierarchy` (callers/callees), `findReferences`, `getTypeHierarchy`, `searchTypes`, `searchMethods`, `findDeadCode` (candidates only, not proof), `getMethodMetrics`. Eclipse is also the only thing that should change code.
-- **open-codebase-index** (`codebase_context`, `codebase_search`, `implementation_lookup`, `find_similar`; see the `codebase-search` skill) is for vague "where does X live" questions in unfamiliar areas. Prefer Eclipse for exact facts and for any change.
-- For string literals, error messages, `.spec` files, JSON and other non-code files, use `grep`/`glob`.
-
-### Refactoring
-
-- `tools["eclipse-coder"].refactorRenameJavaType` for classes/interfaces/enums/records.
-- `refactorRenamePackage` for packages (remember to update `MANIFEST.MF` exports if the package is exported).
-- `refactorMoveJavaType` to move types.
-- `refactorRenameJavaElement` for methods, fields and locals. If doing it by hand, run `findReferences` first. Prefer refactor tools over find-and-replace.
+- The Eclipse project here is `sablo/`. Repo-root files outside it (`AGENTS.md`, `README.md`, the `Jenkinsfile`, `opencode.json`, scripts) may be edited with the built-in `edit`/`write`.
+- `findTestNGTests`/`runTestNGTests` exist but this repo uses JUnit 6 only.
+- **open-codebase-index** (`codebase_context`, `codebase_search`, `implementation_lookup`, `find_similar`; see the `codebase-search` skill) is for vague "where does X live" questions in unfamiliar areas. Prefer the Eclipse tools for exact facts and for any change.
+- `refactorRenamePackage` for packages: remember to update `MANIFEST.MF` exports if the package is exported.
 
 Sablo is consumed by other repos (servoy-client, servoy-eclipse). Before renaming or changing the signature of anything in an exported package, check usages in those workspace projects too (`findReferences` covers all projects in the workspace).
-
-### Navigation & discovery
-
-`searchTypes`, `searchMethods`, `getPackageSummary`, `getWorkspaceOverview` (all `tools["eclipse-ide"]`) give quick orientation. Start with `getWorkspaceOverview` or `getPackageSummary` for an unfamiliar package.
 
 ---
 
@@ -104,14 +55,7 @@ Sablo is consumed by other repos (servoy-client, servoy-eclipse). Before renamin
 
 ## 4. Post-Modification Compilation & Quick-Fix Loop
 
-After any change made through the Eclipse tools:
-
-1. Call `tools["eclipse-ide"].getCompilationErrors(...)` immediately. Pair it with an earlier `markProblems` and `sinceMark: true` to isolate your own errors.
-2. If there are errors, review the returned quick fixes.
-3. Apply safe, applicable ones with `tools["eclipse-ide"].executeQuickFix` (`markerId` and `proposalIndex`).
-4. Re-check until the workspace is clean.
-
-Then run the relevant tests (`runJUnitTests`). For TypeScript changes, make sure the TS builder regenerated the matching `.js` and the client tests in `sablo/client_tests` still pass.
+After any change made through the Eclipse tools, run the compile and quick-fix loop from the shared Eclipse MCP rules (see section 2). Then run the relevant tests (`runJUnitTests`). For TypeScript changes, make sure the TS builder regenerated the matching `.js` and the client tests in `sablo/client_tests` still pass.
 
 ---
 
